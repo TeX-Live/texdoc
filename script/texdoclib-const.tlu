@@ -426,7 +426,7 @@ end
 local C = {}
 setmetatable(C, {
     __index = constants,
-    __newindew = function()
+    __newindex = function()
         error('Internal error: attempt to modify a constant.')
     end
 })
