@@ -4,7 +4,7 @@ RSpec.describe "Score adjustment", :type => :aruba do
   include_context "messages"
   include_context "texmf"
 
-  context "with a global pattern" do
+  context "with a global pattern for a non-aliased name" do
     let(:config_content) {
       <<~EOF
         stopalias texlive-en

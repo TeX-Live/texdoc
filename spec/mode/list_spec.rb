@@ -123,7 +123,13 @@ RSpec.describe 'The "list" mode', :type => :aruba do
       before(:each) { stop_all_commands }
 
       it 'shows all the results' do
-        expect(stdout).to include ("Enter number of file to view, RET to view 1, anything else to skip:")
+        num_results = stdout[/\A(\d+) results\./, 1].to_i
+        expect(num_results).to be > 10
+        # item 11 directly follows the "S to show all results" prompt on the same line
+        expect(stdout).to match(/to exit: 11 (.*)$/)
+        expect(stdout).to match(/^#{num_results} (.*)$/)
+        expect(stdout).not_to match(/^#{num_results + 1} (.*)$/)
+        expect(stdout).to include("Enter number of file to view, RET to view 1, anything else to skip:")
         expect(last_command_started).to be_successfully_executed
       end
     end
