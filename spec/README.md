@@ -1,24 +1,24 @@
 # Test scripts for Texdoc
 
-We are using [RSpec](http://rspec.info/documentation/) + [Aruba](https://github.com/cucumber/aruba) for testing Texdoc.
+We use [RSpec](http://rspec.info/documentation/) + [Aruba](https://github.com/cucumber/aruba) for testing Texdoc.
 
 Files under this directory are public domain.
 
-## How the Texdoc test works
+## How the Texdoc tests work
 
-The Texdoc test mechanism is a bit complicated because it needs to run in concert with the TEXMF trees of TeX Live. Here is an overview of how it works.
+The Texdoc tests are a bit complicated because they need to work together with the TEXMF trees of TeX Live. Here is an overview of how they work.
 
-A local installation of TeX Live is required to run the Texdoc test: we assume that the PATH is also properly set. The locally installed TeX Live's `texmf-dist` tree is used for TEXMFDIST during the test run, except in a few exceptional cases.
+Running the Texdoc tests requires a local installation of TeX Live whose binaries are in PATH. The `texmf-dist` tree of this installation is used as TEXMFDIST during the test run, except in a few cases.
 
-TEXMFHOME, on the other hand, is dynamically generated. As a rule, you should not run `rspec` directly when executing tests, but always use the `rake test` command. In this rake task, the contents of the TEXMF trees used in the test are automatically generated in a temporary directory.
+TEXMFHOME, on the other hand, is generated dynamically. Therefore, you should not run `rspec` directly; always use the `rake test` command instead. This rake task automatically generates the TEXMF trees used in the tests in a temporary directory (`tmp/`).
 
-For testing by Aruba, each example runs in its own working directory `tmp/aruba-*` with a unique name, which is also used as HOME and removed after the example succeeds. In Texdoc tests, all the contents of TEXMFHOME generated above are copied under this directory before each example is executed (see [`support/helpers/texdoc.rb`](./support/helpers/texdoc.rb)). Then, by setting the environment variable TEXMFHOME to this path location, the Texdoc to be tested will refer to this tree.
+Aruba runs each example in its own working directory `tmp/aruba-*` with a unique name. This directory is also used as HOME and is removed after the example succeeds. Before each example, the TEXMFHOME tree generated above is copied into this directory (see [`support/helpers/texdoc.rb`](./support/helpers/texdoc.rb)), and the environment variable TEXMFHOME is set to point to the copy. Thus, the Texdoc under test uses this tree.
 
 ## Tips for spec writers
 
-The `-l` option can be used to save time by limiting the number of tests to be run.
+The `-l` option saves time by limiting the spec files to run. Specify them as a comma-separated list of paths relative to `spec/`, without the `_spec.rb` suffix (e.g., `-l mode/list,score/adjscore`).
 
-The `-o` option can be used to pass command line options to rspec. The `--format` (`-f`) option is especially useful to see the details of the test: argument `d` can be specified to display the contents of the test being run.
+The `-o` option passes command-line options to `rspec`. The `--format` (`-f`) option is especially useful for seeing the details of the tests: `-fd` (`--format documentation`) prints the description of each example as it runs.
 
 Example:
 
