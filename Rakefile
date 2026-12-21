@@ -340,6 +340,7 @@ task :bump_version do
     "./script/texdoclib.tlu",
     "./doc/texdoc.1.md",
     "./doc/texdoc.tex",
+    "./doc/texdoc-doc.cls",
     "./README.md"
   ].each do |file|
     sh "sed -i '' -E 's/-20[0-9][0-9]/-#{this_year}/' #{file}"
