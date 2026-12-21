@@ -201,6 +201,7 @@ adjscore(beamerarticle) bsp-beamerarticle = -10
 adjscore(context) circuitikz = -10
 adjscore(context) /gnuplot/ = -3
 adjscore(context) context.man1 = +2
+adjscore(memoir) /doc-src/ = -5
 adjscore(symbols) /staves/ = -5
 
 # catalogue info missing cases
@@ -499,6 +500,7 @@ alias llmk = light-latex-make/llmk
 alias(2) llmk = light-latex-make/README
 alias lmodern = lm-info
 alias mathfont = mathfont_user_guide
+alias memoir = memman
 alias mktexfmt = kpathsea
 alias mktexlsr = kpathsea
 alias mktexmf = kpathsea
