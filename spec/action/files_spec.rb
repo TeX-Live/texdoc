@@ -5,7 +5,7 @@ RSpec.describe 'The "files" action', :type => :aruba do
   include_context "messages"
   include_context "texmf"
 
-  context "executing" do
+  context "when executed" do
     context "with --files" do
       before(:each) { run_texdoc "--files" }
 
@@ -25,7 +25,7 @@ RSpec.describe 'The "files" action', :type => :aruba do
     end
   end
 
-  context "the output" do
+  context "output" do
     # known files
     let(:texdoclib) { ps_texmf_home / "scripts/texdoc/texdoclib.tlu" }
 
@@ -50,56 +50,56 @@ RSpec.describe 'The "files" action', :type => :aruba do
       return "    #{status}\t#{normalize_path(file)}"
     end
 
-    context "with normal setting" do
+    context "with -f" do
       before(:each) { set_environment_variable "TEXMFDIST", ps_texmf_dist.to_s }
       before(:each) { run_texdoc "-f" }
 
-      it "should contain version information" do
+      it "includes the version information" do
         expect(stdout).to include(version_info)
       end
 
-      it "should contain active files" do
+      it "lists the active config files" do
         expect(stdout).to include(configuration_files)
         expect(stdout).to include(file_line "active", home_texdoc_cnf)
         expect(stdout).to include(file_line "active", home_texdoc_dist_cnf)
       end
 
-      it "should contain disabled files" do
+      it "lists the disabled config files" do
         expect(stdout).to include(file_line "disabled", dist_texdoc_cnf)
       end
 
-      it "should not contain not found files" do
+      it "does not list missing config files" do
         expect(stdout).not_to include(file_line "not found", dist_texdoc_dist_cnf)
       end
 
-      it "should contain recommended setting file locations" do
+      it "shows the recommended file for personal settings" do
         expect(stdout).to include(recommended_files)
       end
     end
 
-    context "with verbose setting" do
+    context "with -vf" do
       before(:each) { set_environment_variable "TEXMFDIST", ps_texmf_dist.to_s }
       before(:each) { run_texdoc "-vf" }
 
-      it "should contain version information" do
+      it "includes the version information" do
         expect(stdout).to include(version_info)
       end
 
-      it "should contain active files" do
+      it "lists the active config files" do
         expect(stdout).to include(configuration_files)
         expect(stdout).to include(file_line "active", home_texdoc_cnf)
         expect(stdout).to include(file_line "active", home_texdoc_dist_cnf)
       end
 
-      it "should contain disabled files" do
+      it "lists the disabled config files" do
         expect(stdout).to include(file_line "disabled", dist_texdoc_cnf)
       end
 
-      it "should contain not found files" do
+      it "lists missing config files" do
         expect(stdout).to include(file_line "not found", dist_texdoc_dist_cnf)
       end
 
-      it "should contain recommended setting file locations" do
+      it "shows the recommended file for personal settings" do
         expect(stdout).to include(recommended_files)
       end
     end

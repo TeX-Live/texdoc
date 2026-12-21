@@ -1,6 +1,6 @@
 #!/usr/bin/env texlua
 
--- score_test.lua: unit test for the texdoclib-score.tlu
+-- score_test.lua: unit tests for texdoclib-score.tlu
 --
 -- This file public domain.
 

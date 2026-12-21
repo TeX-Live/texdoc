@@ -17,7 +17,7 @@ RSpec.describe 'The "version" action', :type => :aruba do
   context "with --version" do
     before(:each) { run_texdoc "--version" }
 
-    it do
+    it "prints the version information" do
       expect(stdout).to eq version_text
       expect(last_command_started).to be_successfully_executed
     end
@@ -26,7 +26,7 @@ RSpec.describe 'The "version" action', :type => :aruba do
   context "with -V" do
     before(:each) { run_texdoc "-V" }
 
-    it do
+    it "prints the version information" do
       expect(stdout).to eq version_text
       expect(last_command_started).to be_successfully_executed
     end
@@ -35,7 +35,7 @@ RSpec.describe 'The "version" action', :type => :aruba do
   context "with -V -l" do
     before(:each) { run_texdoc "-V -l" }
 
-    it do
+    it "prints the version information" do
       expect(stdout).to eq version_text
       expect(last_command_started).to be_successfully_executed
     end

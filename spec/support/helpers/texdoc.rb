@@ -2,9 +2,9 @@ require 'aruba/rspec'
 require 'pathname'
 require 'fileutils'
 
-module SpecHelplers
+module SpecHelpers
   module Texdoc
-    # from repository
+    # from the repository
     BASE_DIR = Pathname.pwd
 
     TEXDOC_SCRIPT_DIR = BASE_DIR / "script"
@@ -19,7 +19,7 @@ module SpecHelplers
     # mock
     MOCK_VIEWER = "true"
 
-    # prevent to pop-up documents during testing
+    # prevent documents from popping up during testing
     def setup_mock_viewers
       set_environment_variable "PAGER_texdoc", MOCK_VIEWER
       set_environment_variable "BROWSER_texdoc", MOCK_VIEWER
@@ -34,7 +34,7 @@ module SpecHelplers
       Pathname(aruba.home_directory)
     end
 
-    # setup TEXMF trees
+    # set up TEXMF trees
     def setup_texmf_trees
       FileUtils.cp_r(REPO_TEXMF_HOME, home_dir)
       FileUtils.cp_r(REPO_TEXMF_DIST, home_dir)
@@ -44,7 +44,7 @@ module SpecHelplers
       # WARNING: leave TEXMFDIST as is for searching local TeX Live docs
     end
 
-    # running the target texdoc
+    # run the Texdoc under test
     def run_texdoc *args, interactive: false
       # construct the arguments
       arg_str = ""
@@ -53,7 +53,7 @@ module SpecHelplers
       # execute the command
       run_command "texlua #{TEXDOC_TLU}" + arg_str
 
-      # stop the command automatically if not interactive execution
+      # stop the command automatically unless running interactively
       stop_all_commands if !interactive
     end
 
@@ -72,7 +72,7 @@ module SpecHelplers
 end
 
 RSpec.configure do |config|
-  config.include SpecHelplers::Texdoc
+  config.include SpecHelpers::Texdoc
 
   config.before(:each) do
     setup_mock_viewers

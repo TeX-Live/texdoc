@@ -1,6 +1,6 @@
 #!/usr/bin/env texlua
 
--- alias_test.lua: unit test for the texdoclib-alias.tlu
+-- alias_test.lua: unit tests for texdoclib-alias.tlu
 --
 -- This file public domain.
 
@@ -53,7 +53,7 @@ do
     res = M.get_patterns('baz')
 
     if res.stop ~= true then
-        printf('confline_to_alias("stopalias baz") should stop alias baz but failed')
+        printf('confline_to_alias("stopalias baz") should stop alias "baz" but failed')
     end
 end
 

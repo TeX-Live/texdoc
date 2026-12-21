@@ -1,6 +1,6 @@
 #!/usr/bin/env texlua
 
--- search_test.lua: unit test for the texdoclib-search.tlu
+-- search_test.lua: unit tests for texdoclib-search.tlu
 --
 -- This file public domain.
 

@@ -1,14 +1,13 @@
 require 'spec_helper'
 
-RSpec.describe "In the shipped texdoc.cnf", :type => :aruba do
+RSpec.describe "The distributed texdoc.cnf", :type => :aruba do
   include_context "messages"
   include_context "texmf"
 
-
-  context "when it loaded" do
+  context "when loaded" do
     before(:each) { run_texdoc "-dconfig", "-lI", "texlive-en" }
 
-    it "should not have any syntax error" do
+    it "is loaded without syntax errors" do
       expect(stderr).not_to include(
         warning_line "syntax error in #{normalize_path(texdoc_dist_cnf)}")
       expect(stderr).to include(
@@ -19,7 +18,7 @@ RSpec.describe "In the shipped texdoc.cnf", :type => :aruba do
     end
   end
 
-  context "config item \"lastfile_switch\"" do
+  context "when lastfile_switch is set in the personal texdoc.cnf" do
     let(:config_content) {
       <<~EOF
         lastfile_switch = true
@@ -29,7 +28,7 @@ RSpec.describe "In the shipped texdoc.cnf", :type => :aruba do
     before(:each) { File.write(texdoc_cnf, config_content) }
     before(:each) { run_texdoc "-dconfig", "-lI", "texlive-en" }
 
-    it "should disable other config files" do
+    it "is disabled" do
       expect(stderr).to include(
         set_from_file_line "lastfile_switch=true", texdoc_cnf)
       expect(stderr).to include(

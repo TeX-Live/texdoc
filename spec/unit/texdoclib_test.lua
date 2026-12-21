@@ -1,6 +1,6 @@
 #!/usr/bin/env texlua
 
--- texdoclib_test.lua: unit test for the entire behavior of texdoclib
+-- texdoclib_test.lua: unit tests for the overall behavior of texdoclib
 --
 -- This file public domain.
 
@@ -10,7 +10,7 @@ kpse.set_program_name(arg[-1], 'texdoc')
 local ok = true
 local function printf(fmt, ...) print(fmt:format(...)) end
 
--- any global variable should not be added
+-- no global variables should be added
 do
     local function table_keys(tab)
         local res = {}
@@ -32,7 +32,7 @@ do
     end
 end
 
--- load texdoclib for tests bellow
+-- load texdoclib for the tests below
 local texdoc = require('texdoclib')
 
 -- Are all submodules successfully loaded?

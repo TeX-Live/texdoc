@@ -29,11 +29,11 @@ bundle exec rspec -fd spec/action/version_spec.rb
 
 The "version" action
   with --version
-    is expected to be successfully executed
+    prints the version information
   with -V
-    is expected to be successfully executed
+    prints the version information
   with -V -l
-    is expected to be successfully executed
+    prints the version information
 
 Finished in 0.76765 seconds (files took 0.33716 seconds to load)
 3 examples, 0 failures

@@ -1,22 +1,22 @@
 require 'spec_helper'
 
-RSpec.describe "Errors:", :type => :aruba do
+RSpec.describe "Errors", :type => :aruba do
   include_context "messages"
-  context "when any document for input cannot be found" do
+  context "when no document can be found for the input" do
     let(:nonexist_pkg) { "some_unknown_name" }
 
-    context "with view mode" do
+    context "in view mode" do
       before(:each) { run_texdoc nonexist_pkg }
 
-      it 'should result in the "not found" error' do
+      it 'reports that there are no good matches' do
         expect(stderr).to include("Unfortunately, there are no good matches for")
       end
     end
 
-    context "with mixed mode" do
+    context "in mixed mode" do
       before(:each) { run_texdoc '-m', nonexist_pkg }
 
-      it 'should result in the "not found" error' do
+      it 'reports that there are no good matches' do
         expect(stderr).to include("Unfortunately, there are no good matches for")
       end
     end

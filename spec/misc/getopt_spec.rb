@@ -3,7 +3,7 @@ require 'spec_helper'
 RSpec.describe "The command-line option parser", :type => :aruba do
   include_context "messages"
 
-  context "with an argument" do
+  context "with a single argument" do
     before(:each) { run_texdoc "texlive-en" }
 
     it { expect(last_command_started).to be_successfully_executed }
@@ -12,7 +12,7 @@ RSpec.describe "The command-line option parser", :type => :aruba do
   context "with -D" do
     before(:each) { run_texdoc "-D", "texlive-en" }
 
-    it "should activate all debug categories" do
+    it "activates all debug categories" do
       expect(last_command_started).to be_successfully_executed
       expect(stderr).to include(set_from_cl_line "debug_list=all", "-D")
     end
@@ -21,7 +21,7 @@ RSpec.describe "The command-line option parser", :type => :aruba do
   context "with --debug" do
     before(:each) { run_texdoc "--debug", "texlive-en" }
 
-    it "should activate all debug categories" do
+    it "activates all debug categories" do
       expect(last_command_started).to be_successfully_executed
       expect(stderr).to include(set_from_cl_line "debug_list=all", "--debug")
     end
@@ -30,7 +30,7 @@ RSpec.describe "The command-line option parser", :type => :aruba do
   context "with -dconfig" do
     before(:each) { run_texdoc "-dconfig", "texlive-en" }
 
-    it 'should activate only debug category "config"' do
+    it 'activates only the "config" debug category' do
       expect(last_command_started).to be_successfully_executed
       expect(stderr).to include(set_from_cl_line "debug_list=config", "-d")
     end
@@ -39,7 +39,7 @@ RSpec.describe "The command-line option parser", :type => :aruba do
   context "with --debug=config" do
     before(:each) { run_texdoc "--debug=config", "texlive-en" }
 
-    it 'should activate only debug category "config"' do
+    it 'activates only the "config" debug category' do
       expect(last_command_started).to be_successfully_executed
       expect(stderr).to include(set_from_cl_line "debug_list=config", "--debug")
     end
@@ -48,7 +48,7 @@ RSpec.describe "The command-line option parser", :type => :aruba do
   context "with -dconfig -lIv" do
     before(:each) { run_texdoc "-dconfig", "-lIv", "texlive-en" }
 
-    it "all specified options should be effective" do
+    it "applies all the given options" do
       expect(last_command_started).to be_successfully_executed
       expect(stderr).to include(set_from_cl_line "debug_list=config", "-d")
       expect(stderr).to include(set_from_cl_line "mode=list", "-l")
@@ -60,7 +60,7 @@ RSpec.describe "The command-line option parser", :type => :aruba do
   context "with -dconfig -wmls" do
     before(:each) { run_texdoc "-dconfig", "-wmls", "texlive-en" }
 
-    it "only -w should be effective and others should not be" do
+    it "applies only -w and ignores the other mode options" do
       expect(last_command_started).to be_successfully_executed
       expect(stderr).to include(set_from_cl_line "mode=view", "-w")
       expect(stderr).to include(ignore_from_cl_line "mode=mixed", "-m")
@@ -72,7 +72,7 @@ RSpec.describe "The command-line option parser", :type => :aruba do
   context "with -D -Mdconfig" do
     before(:each) { run_texdoc "-D", "-Mdconfig", "texlive-en" }
 
-    it "-w and -M should be effective, and -d should not be" do
+    it "applies -D and -M and ignores -d" do
       expect(last_command_started).to be_successfully_executed
       expect(stderr).to include(set_from_cl_line "debug_list=all", "-D")
       expect(stderr).to include(set_from_cl_line "machine_switch=true", "-M")
@@ -83,7 +83,7 @@ RSpec.describe "The command-line option parser", :type => :aruba do
   context "with -D -c fuzzy_level=0 -qv" do
     before(:each) { run_texdoc "-D", "-c fuzzy_level=0", "-qv", "texlive-en" }
 
-    it "-c and -q should be effective, and -v should not be" do
+    it "applies -c and -q and ignores -v" do
       expect(last_command_started).to be_successfully_executed
       expect(stderr).to include(set_from_cl_line "fuzzy_level=0", "-c")
       expect(stderr).to include(set_from_cl_line "verbosity_level=0", "-q")
@@ -94,7 +94,7 @@ RSpec.describe "The command-line option parser", :type => :aruba do
   context "with -D texlive-en -l" do
     before (:each) { run_texdoc "-D", "texlive-en", "-l" }
 
-    it "the last argument -l should be treated as non-option argument" do
+    it "treats the trailing -l as a non-option argument" do
       expect(stderr).to include(
         debug_line "search", "Searching documents for pattern \"texlive-en\"")
       expect(stderr).to include(
@@ -105,54 +105,54 @@ RSpec.describe "The command-line option parser", :type => :aruba do
   context "with -D -- -texlive-en" do
     before (:each) { run_texdoc "-D", "--", "-texlive-en" }
 
-    it "arguments after -- should be treated as non-option argument" do
+    it "treats arguments after -- as non-option arguments" do
       expect(stderr).to include(
         debug_line "search", "Searching documents for pattern \"-texlive-en\"")
     end
   end
 
   # error cases
-  context "without any option nor argument" do
+  context "without any options or arguments" do
     before(:each) { run_texdoc }
 
-    it 'should result in the "no action" error' do
+    it 'fails with the "no action" error' do
       expect(last_command_started).to have_exit_status(2)
       expect(stderr).to include(error_line "No action specified.")
       expect(stderr).to include(error_line msg_usage)
     end
   end
 
-  context "missing arguments for Option -d" do
+  context "with a missing argument for option -d" do
     before(:each) { run_texdoc "-d" }
 
-    it "should result in a getopt parser error" do
+    it "fails with a parser error" do
       expect(last_command_started).to have_exit_status(1)
       expect(stderr).to include(error_line "Option -d requires an argument.")
     end
   end
 
-  context "missing arguments for Option -c" do
+  context "with a missing argument for option -c" do
     before(:each) { run_texdoc "-c" }
 
-    it "should result in a getopt parser error" do
+    it "fails with a parser error" do
       expect(last_command_started).to have_exit_status(1)
       expect(stderr).to include(error_line "Option -c requires an argument.")
     end
   end
 
-  context "missing arguments for Option -c, followed by other options" do
+  context "with a missing argument for option -c, followed by other options" do
     before(:each) { run_texdoc "-c", "--help" }
 
-    it "should result in a getopt parser error" do
+    it "fails with a parser error" do
       expect(last_command_started).to have_exit_status(1)
       expect(stderr).to include(error_line "Option -c requires an argument.")
     end
   end
 
-  context "given an unknown option" do
+  context "with an unknown option" do
     before(:each) { run_texdoc "-x" }
 
-    it "should result in a getopt parser error" do
+    it "fails with a parser error" do
       expect(last_command_started).to have_exit_status(2)
       expect(stderr).to include(error_line "unknown option: -x")
     end

@@ -10,7 +10,7 @@ shared_context "texmf" do
   let(:texmf_dist) { Pathname(`kpsewhich --var-value TEXMFDIST`.chomp) }
 
   # link to texlive.tlpdb
-  let(:ps_tlpdb) { SpecHelplers::Texdoc::REPO_TEXLIVE_TLPDB }
+  let(:ps_tlpdb) { SpecHelpers::Texdoc::REPO_TEXLIVE_TLPDB }
 
   # texdoc.cnf for testing
   let(:texdoc_cnf) { ps_texmf_home / "texdoc/texdoc.cnf" }

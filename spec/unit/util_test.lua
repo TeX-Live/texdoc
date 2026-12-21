@@ -1,6 +1,6 @@
 #!/usr/bin/env texlua
 
--- util_test.lua: unit test for the texdoclib-util.tlu
+-- util_test.lua: unit tests for texdoclib-util.tlu
 --
 -- This file public domain.
 
@@ -32,7 +32,7 @@ do
         local ans = (os.type ~= 'windows') and c[2] or c[3]
 
         if res ~= ans then
-            printf('w32_path(%q) should return %q but returns %q',
+            printf('w32_path(%q) should return %q but returned %q',
                 c[1], ans, res)
             ok = false
         end
@@ -54,7 +54,7 @@ do
         local ans = (os.type ~= 'windows') and c[2] or c[3]
 
         if res ~= ans then
-            printf('path_parent(%q) should return %q but returns %q',
+            printf('path_parent(%q) should return %q but returned %q',
                 c[1], ans, res)
             ok = false
         end
@@ -73,7 +73,7 @@ do
         local res = M.parse_zip(c[1])
 
         if res ~= c[2] then
-            printf('parse_zip(%q) should return %q but returns %q',
+            printf('parse_zip(%q) should return %q but returned %q',
                 c[1], c[2], res)
             ok = false
         end
@@ -93,7 +93,7 @@ do
         local res = M.get_ext(c[1])
 
         if res ~= c[2] then
-            printf('get_ext(%q) should return %q but returns %q',
+            printf('get_ext(%q) should return %q but returned %q',
                 c[1], c[2], res)
             ok = false
         end

@@ -12,7 +12,7 @@ RSpec.describe "Document search in tlpdb", :type => :aruba do
     let(:test_query) { "babel" }
     before(:each) { run_texdoc "-ddocfile", test_query }
 
-    it "should find the document from both tlpdb and texdocs" do
+    it "finds the document via both tlpdb and texdocs" do
       expect(stderr).to include(debug_line "search", "Searching documents for pattern \"#{test_query}\"")
       expect(stderr).to include(debug_line "search", "(#{test_res_hash}) File #{test_res_realpath} found")
       expect(stderr).to include(debug_line "docfile", "(#{test_res_hash}) name: #{test_res_name}")
@@ -31,7 +31,7 @@ RSpec.describe "Document search in tlpdb", :type => :aruba do
     let(:test_query) { "dvipdfmx" }
     before(:each) { run_texdoc "-ddocfile", test_query }
 
-    it "should find the document from tlpdb" do
+    it "finds the document via tlpdb" do
       expect(stderr).to include(debug_line "search", "Searching documents for pattern \"#{test_query}\"")
       expect(stderr).to include(debug_line "search", "(#{test_res_hash}) File #{test_res_realpath} found")
       expect(stderr).to include(debug_line "docfile", "(#{test_res_hash}) name: #{test_res_name}")
@@ -49,7 +49,7 @@ RSpec.describe "Document search in tlpdb", :type => :aruba do
     let(:test_query) { "xspace" }
     before(:each) { run_texdoc "-ddocfile", test_query }
 
-    it "should find the document from tlpdb" do
+    it "finds the document via tlpdb" do
       expect(stderr).to include(debug_line "search", "Searching documents for pattern \"#{test_query}\"")
       expect(stderr).to include(debug_line "search", "(#{test_res_hash}) File #{test_res_realpath} found")
       expect(stderr).to include(debug_line "docfile", "(#{test_res_hash}) name: #{test_res_name}")

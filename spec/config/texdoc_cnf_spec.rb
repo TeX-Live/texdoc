@@ -1,10 +1,10 @@
 require 'spec_helper'
 
-RSpec.describe "In config files for Texdoc", :type => :aruba do
+RSpec.describe "texdoc.cnf", :type => :aruba do
   include_context "messages"
   include_context "texmf"
 
-  context "config lines in texdoc.cnf" do
+  context "with valid config lines" do
     let(:config_content) {
       <<~EOF
         suffix_list = foo, bar, baz
@@ -17,7 +17,7 @@ RSpec.describe "In config files for Texdoc", :type => :aruba do
     before(:each) { File.write(texdoc_cnf, config_content) }
     before(:each) { run_texdoc "-dconfig", "-lI", "texlive-en" }
 
-    it "should be effective" do
+    it "applies the settings" do
       expect(stderr).to include(
         set_from_file_line "suffix_list=foo, bar, baz", texdoc_cnf)
       expect(stderr).to include(
@@ -30,7 +30,7 @@ RSpec.describe "In config files for Texdoc", :type => :aruba do
     end
   end
 
-  context "tailing backslash in texdoc.cnf" do
+  context "with a trailing backslash" do
     let(:config_content) {
       <<~EOF
         suffix_list = foo, bar, baz, \\
@@ -41,13 +41,13 @@ RSpec.describe "In config files for Texdoc", :type => :aruba do
     before(:each) { File.write(texdoc_cnf, config_content) }
     before(:each) { run_texdoc "-dconfig", "-lI", "texlive-en" }
 
-    it "should continue the line" do
+    it "continues the line" do
       expect(stderr).to include(
         set_from_file_line "suffix_list=foo, bar, baz, foobar", texdoc_cnf)
     end
   end
 
-  context "contains invalid line" do
+  context "with an invalid line" do
     let(:config_content) {
       <<~EOF
         XXX
@@ -57,14 +57,14 @@ RSpec.describe "In config files for Texdoc", :type => :aruba do
     before(:each) { File.write(texdoc_cnf, config_content) }
     before(:each) { run_texdoc "-dconfig", "-lI", "texlive-en" }
 
-    it "should be warned" do
+    it "warns about a syntax error" do
       expect(stderr).to include(
         warning_line "syntax error in #{normalize_path(texdoc_cnf)}")
       expect(last_command_started).to be_successfully_executed
     end
   end
 
-  context "config item set by a command-line option" do
+  context "with an item also set by a command-line option" do
     let(:config_content) {
       <<~EOF
         machine_switch = false
@@ -74,7 +74,7 @@ RSpec.describe "In config files for Texdoc", :type => :aruba do
     before(:each) { File.write(texdoc_cnf, config_content) }
     before(:each) { run_texdoc "-dconfig", "-lI", "-M", "texlive-en" }
 
-    it "should be ignored" do
+    it "is overridden by the command-line option" do
       expect(stderr).to include(
         set_from_cl_line "machine_switch=true", "-M")
       expect(stderr).to include(
@@ -83,7 +83,7 @@ RSpec.describe "In config files for Texdoc", :type => :aruba do
     end
   end
 
-  context "config item set by an environment variable" do
+  context "with an item also set by an environment variable" do
     let(:config_content) {
       <<~EOF
         lang = en
@@ -94,7 +94,7 @@ RSpec.describe "In config files for Texdoc", :type => :aruba do
     before(:each) { File.write(texdoc_cnf, config_content) }
     before(:each) { run_texdoc "-dconfig", "-lI", "texlive-en" }
 
-    it "should be ignored" do
+    it "is overridden by the environment variable" do
       expect(stderr).to include(
         set_from_env_line "lang=ja", "LANGUAGE_texdoc")
       expect(stderr).to include(

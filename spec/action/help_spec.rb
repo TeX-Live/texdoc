@@ -47,7 +47,7 @@ RSpec.describe 'The "help" action', :type => :aruba do
   context "with --help" do
     before(:each) { run_texdoc "--help" }
 
-    it do
+    it "prints the help text" do
       expect(stdout).to eq help_text
       expect(last_command_started).to be_successfully_executed
     end
@@ -56,7 +56,7 @@ RSpec.describe 'The "help" action', :type => :aruba do
   context "with -h" do
     before(:each) { run_texdoc "-h" }
 
-    it do
+    it "prints the help text" do
       expect(stdout).to eq help_text
       expect(last_command_started).to be_successfully_executed
     end
@@ -65,7 +65,7 @@ RSpec.describe 'The "help" action', :type => :aruba do
   context "with -h -l" do
     before(:each) { run_texdoc "-h -l" }
 
-    it do
+    it "prints the help text" do
       expect(stdout).to eq help_text
       expect(last_command_started).to be_successfully_executed
     end

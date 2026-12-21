@@ -1,13 +1,13 @@
 require 'os'
 require 'spec_helper'
 
-RSpec.describe "The built-in configs", :type => :aruba do
+RSpec.describe "Built-in defaults", :type => :aruba do
   include_context "messages"
 
-  context "if no other sources of config is set" do
+  context "when no other config sources are given" do
     before(:each) { run_texdoc "-D", "texlive-en" }
 
-    it "should be set to the default values" do
+    it "are applied to all config items" do
       defaults = [
         "badext_list=txt, dat, ",
         "mode=view",

@@ -1,6 +1,6 @@
 require 'spec_helper'
 
-RSpec.describe "Document order in the result", :type => :aruba do
+RSpec.describe "Document order in the results", :type => :aruba do
   include_context "messages"
   include_context "texmf"
 
@@ -14,12 +14,12 @@ RSpec.describe "Document order in the result", :type => :aruba do
       EXPECTED
     end
 
-    it "should be ordered by the scores" do
+    it "sorts them by score" do
       expect(stdout).to start_with(res_list_head)
     end
   end
 
-  context "for documents with the same scores and different extensions" do
+  context "for documents with the same score and different extensions" do
     before(:each) { run_texdoc "-lM", "texlive-en" }
 
     let(:res_list_head) do
@@ -29,7 +29,7 @@ RSpec.describe "Document order in the result", :type => :aruba do
       EXPECTED
     end
 
-    it "should be ordered by the extension position" do
+    it "sorts them by the position of the extension in ext_list" do
       expect(stdout).to start_with(res_list_head)
     end
   end

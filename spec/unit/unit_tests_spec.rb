@@ -1,7 +1,7 @@
 require 'spec_helper'
 require 'pathname'
 
-RSpec.describe "Unit test", :type => :aruba do
+RSpec.describe "Unit tests", :type => :aruba do
   def run_unit_test name
     run_command_and_stop "texlua #{Pathname.pwd}/spec/unit/#{name}_test.lua"
   end

@@ -3,29 +3,29 @@ require 'spec_helper'
 RSpec.describe "Fuzzy search", :type => :aruba do
   include_context "messages"
 
-  context "if user input is right" do
+  context "when the query matches a document" do
     before(:each) { run_texdoc "-v", "texlive-en" }
 
-    it "should not be performed" do
+    it "is not performed" do
       expect(stderr).not_to include(info_line "Fuzzy search result: ")
     end
   end
 
-  context "if user input is incorrect and fuzzy_level > 0" do
+  context "when the query matches nothing and fuzzy_level > 0" do
     before(:each) { run_texdoc "-v -c fuzzy_level=1", "texlive-eX" }
 
-    it "should be performed" do
+    it "is performed" do
       expect(stderr).to include(info_line "Fuzzy search result: ")
     end
   end
 
-  context "if user input is incorrect and fuzzy_level = 0" do
+  context "when the query matches nothing and fuzzy_level = 0" do
     before(:each) { run_texdoc "-v -c fuzzy_level=0", "texlive-eX" }
 
-    it "should not be performed" do
+    it "is not performed" do
       expect(stderr).not_to include(info_line "Fuzzy search result: ")
     end
   end
 
-  # TODO: check fuzzy search deliver the correct results
+  # TODO: check that fuzzy search delivers the correct results
 end

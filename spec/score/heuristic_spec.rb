@@ -3,7 +3,7 @@ require 'spec_helper'
 RSpec.describe "Scoring", :type => :aruba do
   include_context "messages"
 
-  context 'query "babel"' do
+  context 'for the query "babel"' do
     let(:test_query) { "babel" }
 
     context "babel/babel.pdf" do
@@ -22,7 +22,7 @@ RSpec.describe "Scoring", :type => :aruba do
 
       before(:each) { run_texdoc "-dscore", test_query }
 
-      it "should get exact match + directory bonus + catalogue details bonus" do
+      it "adds the exact match, directory bonus, and catalogue details bonus" do
         expect(stderr).to include(res_score_log)
       end
     end
@@ -43,7 +43,7 @@ RSpec.describe "Scoring", :type => :aruba do
 
       before(:each) { run_texdoc "-dscore", test_query }
 
-      it "should get subword match + directory bonus + catalogue details bonus" do
+      it "adds the subword match, directory bonus, and catalogue details bonus" do
         expect(stderr).to include(res_score_log)
       end
     end
@@ -66,16 +66,16 @@ RSpec.describe "Scoring", :type => :aruba do
 
       before(:each) { run_texdoc "-dscore", test_query }
 
-      it "should get subword match + bad basename + directory bonus + catalogue readme bonus + adjustment" do
+      it "adds the subword match, bad basename, directory bonus, catalogue readme bonus, and adjustment" do
         expect(stderr).to include(res_score_log)
       end
     end
   end
 
-  context 'query "texlive"' do
+  context 'for the query "texlive"' do
     let(:test_query) { "texlive" }
 
-    context "texlive-en/texlive-en.pdf" do
+    context "texlive-en/texlive-en.pdf with lang=de" do
       let(:res_score_log) do
         <<~EXPECTED
           texdoc debug-score: (0da8ec4) Name used: texlive/texlive-en/texlive-en.pdf
@@ -87,7 +87,7 @@ RSpec.describe "Scoring", :type => :aruba do
 
       before(:each) { run_texdoc "-dscore", "-clang=de", test_query }
 
-      it "should get alias match score" do
+      it "gets the alias match score" do
         expect(stderr).to include(res_score_log)
       end
     end
@@ -104,7 +104,7 @@ RSpec.describe "Scoring", :type => :aruba do
 
       before(:each) { run_texdoc "-dscore", "-clang=en", test_query }
 
-      it "should get language-based alias match score" do
+      it "gets the language-based alias match score" do
         expect(stderr).to include(res_score_log)
       end
     end
@@ -126,7 +126,7 @@ RSpec.describe "Scoring", :type => :aruba do
 
       before(:each) { run_texdoc "-dscore", test_query }
 
-      it "should get a very low score" do
+      it "gets a very low score" do
         expect(stderr).to include(res_score_log)
       end
     end
