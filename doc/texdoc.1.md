@@ -19,7 +19,7 @@ Alternatively, perform the given ACTION and exit.
 * `-l`, `--list`:
   Use list mode: show a list of results.
 * `-s`, `--showall`:
-  Use showall mode: show also "bad" results.
+  Use showall mode: also show "bad" results.
 
 * `-i`, `--interact`:
   Use interactive menus. **(default)**
@@ -56,7 +56,8 @@ Alternatively, perform the given ACTION and exit.
 
 ## ENVIRONMENT
 
-The following environment variables can be split by colon and used to set viewers:
+The following environment variables can be used to set viewers. Each of them
+may contain a colon-separated list of commands; only the first one is used.
 
 * `BROWSER`, `BROWSER_texdoc`:
   Set the command to be used for HTML documents.
@@ -74,7 +75,7 @@ The following environment variables can be split by colon and used to set viewer
 The following environment variables are also used:
 
 * `LANG`, `LC_ALL`, `LANGUAGE`, `LANGUAGE_texdoc`:
-  Set the locale, which will influence on the search results.
+  Set the locale, which influences the search results.
 * `TEXDOCS`:
   In addition to the documents included in the TeX Live database, Texdoc also
   searches documentation under TEXMF trees specified by the kpathsea variable
@@ -86,7 +87,7 @@ The following environment variables are also used:
 
 ## EXIT STATUS
 
-The `texdoc` command exists with one of the following values:
+The `texdoc` command exits with one of the following values:
 
 * 0:
   Success.

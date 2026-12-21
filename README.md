@@ -13,20 +13,20 @@
 
 Texdoc is part of the TeX Live distribution. Generally, you don't have to install it yourself.
 
-If you want to try/test the develop version, please see below.
+If you want to try/test the development version, please see below.
 
-## How to Install the Develop Version
+## How to Install the Development Version
 
 ### Using Bundler
 
-The easiest way to install the develop version of Texdoc is using [Bundler](https://bundler.io/) and [Rake](https://github.com/ruby/rake):
+The easiest way to install the development version of Texdoc is using [Bundler](https://bundler.io/) and [Rake](https://github.com/ruby/rake):
 
 ```shell
 bundle install
 rake install
 ```
 
-If you want to uninstall the develop version (to use the TeX Live version), just try:
+If you want to uninstall the development version (to use the TeX Live version), just try:
 
 ```shell
 rake uninstall
@@ -37,9 +37,9 @@ rake uninstall
 Here, `$TEXDOC` means the path to the texdoc dev sources you cloned (or downloaded), and `$TEXMFHOME` denotes your personal TEXMF tree (you can get its location with `kpsewhich --var-value TEXMFHOME`).
 
 * **The command.** Symlink or copy `$TEXDOC/script` as `$TEXMFHOME/scripts/texdoc`.
-* **The configuration file.** Symlink or copy `$TEXDOC/texdoc.cnf` as `$TEXMFHOME/texdoc/texdoc-dist.cnf` (notice the `-dist` part). It will completely override the other configuration files except `$TEXMFHOME/texdoc/texdoc.cnf` which you can still use for you personal settings.
+* **The configuration file.** Symlink or copy `$TEXDOC/texdoc.cnf` as `$TEXMFHOME/texdoc/texdoc-dist.cnf` (notice the `-dist` part). It will completely override the other configuration files except `$TEXMFHOME/texdoc/texdoc.cnf` which you can still use for your personal settings.
 
-You can make sure that the right files are used by running `texdoc --files`: the first line contains the full path to the version of used `texdoclib.tlu`, and the rest lists the configuration files in use.
+You can make sure that the right files are used by running `texdoc --files`: the first line contains the full path to the `texdoclib.tlu` in use, and the rest lists the configuration files in use.
 
 ## Files in This Repository
 
@@ -54,7 +54,7 @@ Many building tasks are defined as [Rake](https://github.com/ruby/rake) tasks.
 
 ### Generating all documentation
 
-The following will generate both the PDF and the manpage in `doc/` directory.
+The following will generate both the PDF and the manpage in the `doc/` directory.
 
 ```shell
 rake doc
@@ -62,7 +62,7 @@ rake doc
 
 ### Generating a pre-hashed cache file
 
-The following will generate a pre-hashed cache file `script/Data.tlpdb.lua`. This task have to be done under a TeX Live setup with tlpdb.
+The following will generate a pre-hashed cache file `script/Data.tlpdb.lua`. This task has to be done under a TeX Live setup with tlpdb.
 
 ```shell
 rake gen_datafile
@@ -70,13 +70,13 @@ rake gen_datafile
 
 ### Running tests
 
-The following will run all tests in `spec/` directory.
+The following will run all tests in the `spec/` directory.
 
 ```shell
 rake test
 ```
 
-Alternatively, you can give spec names with the `--list` (`-l`) option for this task. E.g., following will run only `spec/action/help_spec.rb` and `spec/mode/list_spec.rb`:
+Alternatively, you can give spec names with the `--list` (`-l`) option for this task. For example, the following will run only `spec/action/help_spec.rb` and `spec/mode/list_spec.rb`:
 
 ```shell
 rake test -- -l action/help,mode/list
@@ -84,13 +84,13 @@ rake test -- -l action/help,mode/list
 
 ### Showing all available tasks
 
-Following will show all available tasks with a short description.
+The following will show all available tasks with a short description.
 
 ```shell
 rake -T
 ```
 
-In addition to that, for options available tasks, e.g., `rake test` and `rake run_texdoc`, you can get options information with `-h` option for each task:
+In addition, for tasks that accept options, such as `rake test` and `rake run_texdoc`, you can see the available options with the `-h` option:
 
 ```shell
 rake test -- -h

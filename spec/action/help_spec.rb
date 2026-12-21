@@ -15,7 +15,7 @@ RSpec.describe 'The "help" action', :type => :aruba do
         -w, --view        Use view mode: start a viewer. (default)
         -m, --mixed       Use mixed mode (view or list).
         -l, --list        Use list mode: show a list of results.
-        -s, --showall     Use showall mode: show also "bad" results.
+        -s, --showall     Use showall mode: also show "bad" results.
 
         -i, --interact    Use interactive menus. (default)
         -I, --nointeract  Use plain lists, no interaction required.

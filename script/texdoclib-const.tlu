@@ -180,7 +180,7 @@ options = {
         end
     },
     {
-        desc = 'Use showall mode: show also "bad" results.',
+        desc = 'Use showall mode: also show "bad" results.',
         long = 'showall',
         short = 's',
         type = 'boolean',
@@ -391,11 +391,11 @@ place_holder = '%%s'  -- used for viewer commands
 kpse_sep = (os.type == 'windows') and ';' or ':'
 
 -- language codes
--- Note: corrected with `find $TEXMFDIST/doc/ | awk 'match(
+-- Note: collected with `find $TEXMFDIST/doc/ | awk 'match(
 --       $0, /(.*)-(\w{2}).pdf/, a){print a[2]}'`
 lang_codes = {
     cn = 'zh',  -- Chinese (alias)
-    cz = 'cz',  -- Chech/Slovak
+    cz = 'cz',  -- Czech/Slovak
     de = 'de',  -- German
     ee = 'et',  -- Estonian
     en = 'en',  -- English

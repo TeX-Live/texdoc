@@ -10,7 +10,7 @@ PKG_NAME = "texdoc"
 PKG_VERSION = "4.1.2"
 CTAN_MIRROR = "http://ctan.mirror.rafal.ca/systems/texlive/tlnet"
 
-# woking/temporaly dirs
+# working/temporary dirs
 BASE_DIR = Pathname.pwd
 TMP_DIR = BASE_DIR / "tmp"
 
