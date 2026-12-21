@@ -104,9 +104,13 @@ More specific information, such as the TODO list of this project and some inform
 
 ## Copyright and License
 
-Copyright 2008-2026 Manuel Pégourié-Gonnard, Takuto Asakura, the TeX Live Team.
+Copyright 2008-2026 Takuto Asakura and contributors.
 
 This package is distributed under the terms of the GNU General Public License as published by the Free Software Foundation, either [version 3](./COPYING) of the License, or (at your option) any later version.
+
+Previous work:
+
+* Versions 0.4 to 0.85 by Manuel Pégourié-Gonnard, on which the current version is based.
 
 Previous work (texdoc program) in the public domain:
 

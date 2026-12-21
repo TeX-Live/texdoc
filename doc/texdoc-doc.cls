@@ -1,5 +1,5 @@
 % Document style for Texdoc user manual
-% Copyright 2008-2023 Manuel Pégourié-Gonnard and Takuto Asakura
+% Copyright 2008-2023 Takuto Asakura and Manuel Pégourié-Gonnard
 % distributed under the terms of GPL v3 or later
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{texdoc-doc}
