@@ -3,8 +3,8 @@ require 'pathname'
 
 shared_context "texmf" do
   # pseudo TEXMF trees (dynamically generated)
-  let(:ps_texmf_home) { SpecHelplers::Texdoc::PS_TEXMF_HOME }
-  let(:ps_texmf_dist) { SpecHelplers::Texdoc::PS_TEXMF_DIST }
+  let(:ps_texmf_home) { home_dir / "texmf" }
+  let(:ps_texmf_dist) { home_dir / "texmf-dist" }
 
   # the only real TEXMF tree
   let(:texmf_dist) { Pathname(`kpsewhich --var-value TEXMFDIST`.chomp) }

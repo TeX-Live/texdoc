@@ -12,7 +12,7 @@ A local installation of TeX Live is required to run the Texdoc test: we assume t
 
 TEXMFHOME, on the other hand, is dynamically generated. As a rule, you should not run `rspec` directly when executing tests, but always use the `rake test` command. In this rake task, the contents of the TEXMF trees used in the test are automatically generated in a temporary directory.
 
-For testing by Aruba, the working and HOME directories are, in principle, `tmp/aruba`. In Texdoc tests, all the contents of TEXMFHOME generated above are copied under `tmp/aruba` before each example is executed (see [`support/helpers/texdoc.rb`](./support/helpers/texdoc.rb)). Then, by setting the environment variable TEXMFHOME to this path location, the Texdoc to be tested will refer to this tree.
+For testing by Aruba, each example runs in its own working directory `tmp/aruba-*` with a unique name, which is also used as HOME and removed after the example succeeds. In Texdoc tests, all the contents of TEXMFHOME generated above are copied under this directory before each example is executed (see [`support/helpers/texdoc.rb`](./support/helpers/texdoc.rb)). Then, by setting the environment variable TEXMFHOME to this path location, the Texdoc to be tested will refer to this tree.
 
 ## Tips for spec writers
 
