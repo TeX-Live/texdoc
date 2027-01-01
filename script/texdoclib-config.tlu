@@ -515,7 +515,6 @@ function M.get_default_viewers()
             -- (it can be run from the start->run menu), hence we make sure
             -- to open a new window if needed.
             viewer_txt = 'start cmd /k more',
-            viewer_md = viewer_txt,
         }
     elseif (os.name == 'macosx') then
         set_config_ls {
@@ -524,7 +523,6 @@ function M.get_default_viewers()
             viewer_pdf = 'open',
             viewer_ps = 'open',
             viewer_txt = 'less',
-            viewer_md = viewer_txt,
         }
     else -- generic Unix
         set_config_ls {
@@ -574,9 +572,11 @@ function M.get_default_viewers()
                 {'less', 'less'},
                 {'more', 'more'}
             },
-            viewer_md = viewer_txt,
         }
     end
+
+    -- use the same viewer as text files for Markdown files
+    set_config_ls {viewer_md = M.get_value('viewer_txt')}
 end
 
 -- set some fall-back default values if no previous value is set

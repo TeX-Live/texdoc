@@ -4,7 +4,7 @@ RSpec.describe "The view command", :type => :aruba do
   include_context "messages"
   include_context "texmf"
 
-  ["dvi", "html", "pdf", "ps", "txt"].each do |ext|
+  ["dvi", "html", "md", "pdf", "ps", "txt"].each do |ext|
     let("viewer_#{ext}".to_sym) {
       stderr.match(
         /Setting "viewer_#{ext}=\(?(\S*).*" from built-in defaults/).to_a[1]
@@ -37,6 +37,23 @@ RSpec.describe "The view command", :type => :aruba do
     end
   end
 
+  context "when no viewer is set for Markdown files" do
+    before(:each) do
+      delete_environment_variable "MDVIEWER_texdoc"
+      set_environment_variable "PAGER_texdoc", "echo hello"
+
+      run_texdoc "-dview --just-view", sample_md
+    end
+
+    it "uses the viewer for text files without warning" do
+      expect(stdout).to include("hello")
+      expect(stderr).to include(
+        debug_line "view", 'Using "viewer_md" to open the file.')
+      expect(stderr).not_to include("No viewer defined")
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
   if not OS.windows?
     context "when the viewer environment variables are not set" do
       before(:each) do
@@ -53,6 +70,7 @@ RSpec.describe "The view command", :type => :aruba do
       it "uses default viewers that exist on the system" do
         expect(which(viewer_dvi)).not_to be_nil
         expect(which(viewer_html)).not_to be_nil
+        expect(which(viewer_md)).not_to be_nil
         expect(which(viewer_pdf)).not_to be_nil
         expect(which(viewer_ps)).not_to be_nil
         expect(which(viewer_txt)).not_to be_nil
