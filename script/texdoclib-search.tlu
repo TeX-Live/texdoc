@@ -575,6 +575,7 @@ local print_out_tlpinfo, get_doclist_tlpdb
 local get_tlpinfo_from_tlpdb, get_tlpinfo_from_cache, get_tlpinfo_from_dist
 
 do -- begin scope of tlpinfo tables
+-- Note: the keys are lowercased to make the search case-insensitive
 local tlp_from_runfile -- {[runfile_basename] = {tlp1 = true, ...}, ...}
 local tlp_doclist -- {[tlp_name] = {relname1, relname2, ...}, ...}
 
@@ -629,7 +630,7 @@ get_tlpinfo_from_tlpdb = function(filename)
                 -- check for interesting runfiles
                 local e = line:sub(-4, -1)
                 if e == '.tex' or e == '.sty' or e == '.cls' then
-                    local f = line:match('.*/(.*)%.')
+                    local f = line:match('.*/(.*)%.'):lower()
                     tlp_from_runfile[f] = tlp_from_runfile[f] or {}
                     tlp_from_runfile[f][curr_tlp] = true
                 end
@@ -704,6 +705,8 @@ end
 
 -- get docfiles for pattern using specific tlpdb information
 get_doclist_tlpdb = function(pattern)
+    pattern = pattern:lower()
+
     -- runfile to tlp to docfile
     if tlp_from_runfile[pattern] then
         for tlp in pairs(tlp_from_runfile[pattern]) do
@@ -752,6 +755,8 @@ end
 
 -- fuzzy search by using Levenshtein distance
 function M.fuzzy_search(pattern)
+    pattern = pattern:lower()
+
     local tmp_d
     local min = math.huge
     local result = ''

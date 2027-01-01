@@ -19,6 +19,14 @@ RSpec.describe "Fuzzy search", :type => :aruba do
     end
   end
 
+  context "when the query is in a different case" do
+    before(:each) { run_texdoc "-v -c fuzzy_level=1", "TEXLIVE-EX" }
+
+    it "ignores the case difference in the distance" do
+      expect(stderr).to include(info_line "Fuzzy search result: ")
+    end
+  end
+
   context "when the query matches nothing and fuzzy_level = 0" do
     before(:each) { run_texdoc "-v -c fuzzy_level=0", "texlive-eX" }
 

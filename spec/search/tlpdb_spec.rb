@@ -78,4 +78,34 @@ RSpec.describe "Document search in tlpdb", :type => :aruba do
       expect(last_command_started).to have_exit_status(3)
     end
   end
+
+  context "for a tlp name query in a different case" do
+    let(:test_res_hash) { "b26f92e" }
+
+    before(:each) { run_texdoc "-ddocfile", "Babel" }
+
+    it "finds the document" do
+      expect(stderr).to include(debug_line "docfile", "(#{test_res_hash}) name: latex/babel/babel.pdf")
+      expect(stderr).to include(debug_line "docfile", "(#{test_res_hash}) tlptodoc: true")
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
+  context "for a runfile with a mixed-case name" do
+    let(:test_tlpdb) { Pathname.pwd / "spec/support/mixed_case_runfile.tlpdb" }
+    let(:test_res_hash) { "b26f92e" }
+
+    ["MixedCase", "mixedcase"].each do |query|
+      context "queried as #{query}" do
+        before(:each) {
+          run_texdoc "-lI", "-ddocfile", "-c texlive_tlpdb=#{test_tlpdb}", query
+        }
+
+        it "finds the document" do
+          expect(stderr).to include(debug_line "docfile", "(#{test_res_hash}) runtodoc: true")
+          expect(last_command_started).to be_successfully_executed
+        end
+      end
+    end
+  end
 end

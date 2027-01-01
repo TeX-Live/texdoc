@@ -88,4 +88,22 @@ RSpec.describe "Score adjustment", :type => :aruba do
       expect(last_command_started).to be_successfully_executed
     end
   end
+
+  context "with a specific pattern for a query in a different case" do
+    let(:config_content) {
+      <<~EOF
+        adjscore(live) texlive-en = -2
+      EOF
+    }
+
+    before(:each) { File.write(texdoc_cnf, config_content) }
+    before(:each) { run_texdoc "-dscore", "-lI", "Live" }
+
+    it "adjusts the score" do
+      expect(stderr).to include(
+        debug_line "score",
+          '(0da8ec4) Adjust by -2.0 from specific pattern "texlive-en"')
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
 end

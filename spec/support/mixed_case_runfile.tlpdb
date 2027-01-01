@@ -1,0 +1,6 @@
+name texdoc-spec-mixed
+category Package
+runfiles size=1
+ texmf-dist/tex/latex/texdoc-spec-mixed/MixedCase.sty
+docfiles size=1
+ texmf-dist/doc/latex/babel/babel.pdf
