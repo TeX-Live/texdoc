@@ -36,4 +36,25 @@ RSpec.describe "The distributed texdoc.cnf", :type => :aruba do
       expect(last_command_started).to be_successfully_executed
     end
   end
+
+  # Note: use only queries whose best results are the same in scheme-small (CI)
+  # and scheme-full. To check all aliases, use "rake check_aliases" instead.
+  context "when searching with its aliases and score adjustments" do
+    {
+      "tikz" => "/pgfmanual.pdf",             # alias
+      "scrartcl" => "/scrguide-en.pdf",       # alias
+      "graphicx" => "/grfguide.pdf",          # alias
+      "fontenc" => "/encguide.pdf",           # alias with a score
+      "inputenc" => "/latex/base/inputenc.pdf",  # adjscore
+    }.each do |query, expected|
+      context "for #{query}" do
+        before(:each) { run_texdoc "-lM", query }
+
+        it "ranks #{expected} first" do
+          best_result = stdout.lines.first.to_s.split("\t")[2].to_s.gsub("\\", "/")
+          expect(best_result).to end_with(expected)
+        end
+      end
+    end
+  end
 end
