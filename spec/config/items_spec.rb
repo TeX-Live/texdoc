@@ -14,7 +14,7 @@ RSpec.describe "Config item", :type => :aruba do
       it "recognizes the extensions in scoring" do
         expect(stderr).to include(
           debug_line "score",
-            "(0da8ec4) New heuristic score: 4.0. Reason: exact match")
+            '(0da8ec4) Matching alias "texlive-en", score: 10.0')
         expect(last_command_started).to be_successfully_executed
       end
     end
