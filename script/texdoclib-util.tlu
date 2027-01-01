@@ -122,12 +122,8 @@ function M.get_ext(filename)
 
     for _, e in ipairs(texdoc.config.get_value('ext_list')) do
         if e == '*' then
-            local dot = filename:find('.', 1, true)
-            if not dot then
-                return ''
-            else
-                return filename:sub(-dot + 1)
-            end
+            -- any extension: take the part after the last dot in the basename
+            return filename:match('%.([^./]*)$') or ''
         elseif (e == '') then
             if not filename:find('.', 1, true) then
                 return ''

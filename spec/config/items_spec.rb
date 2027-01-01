@@ -6,6 +6,20 @@ RSpec.describe "Config item", :type => :aruba do
   include_context "messages"
   include_context "texmf"
 
+  context "ext_list" do
+    context 'when set to "*"' do
+      before(:each) { File.write(texdoc_cnf, "ext_list = *\n") }
+      before(:each) { run_texdoc "-dscore", "-lI", "texlive-en" }
+
+      it "recognizes the extensions in scoring" do
+        expect(stderr).to include(
+          debug_line "score",
+            "(0da8ec4) New heuristic score: 4.0. Reason: exact match")
+        expect(last_command_started).to be_successfully_executed
+      end
+    end
+  end
+
   context "texlive_tlpdb" do
     context "when set to a custom path" do
       before(:each) {

@@ -100,6 +100,39 @@ do
     end
 end
 
+-- M.get_ext with the special value "*" in ext_list
+do
+    local test_cases = {
+        -- {<arg>, <result>}
+        {'ab.pdf', 'pdf'},
+        {'manual.pdf', 'pdf'},
+        {'foo.bar.xyz', 'xyz'},
+        {'foo.txt.gz', 'txt'},
+        {'dir.d/manual.pdf', 'pdf'},
+        {'dir.d/README', ''},
+        {'baz', ''},
+    }
+
+    -- config items cannot be overwritten, so replace the accessor temporarily
+    local get_value = texdoc.config.get_value
+    texdoc.config.get_value = function(key)
+        if key == 'ext_list' then return {'*'} end
+        return get_value(key)
+    end
+
+    for _, c in ipairs(test_cases) do
+        local res = M.get_ext(c[1])
+
+        if res ~= c[2] then
+            printf('get_ext(%q) with "*" should return %q but returned %q',
+                c[1], c[2], res)
+            ok = false
+        end
+    end
+
+    texdoc.config.get_value = get_value
+end
+
 if not ok then
     os.exit(1)
 end
