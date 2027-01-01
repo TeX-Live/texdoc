@@ -12,6 +12,15 @@ RSpec.describe 'The "print completion" action', :type => :aruba do
     end
   end
 
+  context "with --print-completion=zsh" do
+    before(:each) { run_texdoc "--print-completion=zsh" }
+
+    it "prints the zsh completion" do
+      expect(stdout).to include("compdef __texdoc texdoc")
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
   context "without any argument" do
     before(:each) { run_texdoc "--print-completion" }
 
