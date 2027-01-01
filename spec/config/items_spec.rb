@@ -29,4 +29,21 @@ RSpec.describe "Config item", :type => :aruba do
       end
     end
   end
+
+  context "max_lines" do
+    context "when set to a non-integer value" do
+      before(:each) {
+        run_texdoc "-l", "-c max_lines=foo", "latex", interactive: true
+      }
+      before(:each) { type "x" }
+      before(:each) { stop_all_commands }
+
+      it "warns and falls back to the default value" do
+        expect(stderr).to include(
+          warning_line 'Illegal value "foo" for option "max_lines" from command-line option "-c". Skipping.')
+        expect(stdout).to include("Only the top 10 are shown below.")
+        expect(last_command_started).to be_successfully_executed
+      end
+    end
+  end
 end

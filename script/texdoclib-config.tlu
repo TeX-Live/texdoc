@@ -71,13 +71,13 @@ local function config_warn(key, value, context, unknown)
     local begin = unknown
         and string.format('Unknown option "%s"', key)
         or string.format('Illegal value "%s" for option "%s"',
-            key, tostring(value))
+            tostring(value), key)
     texdoc.util.err_print('warning',
         '%s %s. Skipping.', begin, context_to_string(context))
 end
 
 -- set a config parameter, but don't overwrite it if already set
--- three special types: *_list (list), *_switch (boolean), *_level (number)
+-- special types: *_list (list), *_switch (boolean), *_level/*_lines (integer)
 function M.set_config_element(key, value, context)
     local dbg_print = import_function('util', 'dbg_print')
     local parse_error = false
@@ -137,9 +137,10 @@ function M.set_config_element(key, value, context)
             config_warn(key, value, context)
             parse_error = true
         end
-    elseif string.find(key, '_level$') then
+    elseif string.find(key, '_level$') or string.find(key, '_lines$') then
         -- integer
-        local val = tonumber(value)
+        local num = tonumber(value)
+        local val = num and math.tointeger(num)
         if val then
             real_set_config(key, val)
         else

@@ -187,7 +187,7 @@ end
 -- print a list of docfile objects (see texdoclib-search.tlu) as a menu
 -- if showall is false, stop as soon as a bad result is encountered
 local function print_doclist(name, doclist, showall)
-    local max_lines = tonumber(texdoc.config.get_value('max_lines'))
+    local max_lines = texdoc.config.get_value('max_lines')
     local interact = texdoc.config.get_value('interact_switch')
 
     local last_i = 0

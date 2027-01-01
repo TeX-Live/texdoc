@@ -64,6 +64,41 @@ RSpec.describe "texdoc.cnf", :type => :aruba do
     end
   end
 
+  context "with illegal values and an unknown item" do
+    let(:config_content) {
+      <<~EOF
+        fuzzy_level = foo
+        max_lines = 1.5
+        machine_switch = yes
+        unknown_item = bar
+      EOF
+    }
+
+    before(:each) { File.write(texdoc_cnf, config_content) }
+    before(:each) { run_texdoc "-dconfig", "-lI", "texlive-en" }
+
+    def skip_line msg, line
+      warning_line "#{msg} in file \"#{normalize_path(texdoc_cnf)}\" on line #{line}. Skipping."
+    end
+
+    it "warns about them and uses the default values" do
+      expect(stderr).to include(
+        skip_line 'Illegal value "foo" for option "fuzzy_level"', 1)
+      expect(stderr).to include(
+        skip_line 'Illegal value "1.5" for option "max_lines"', 2)
+      expect(stderr).to include(
+        skip_line 'Illegal value "yes" for option "machine_switch"', 3)
+      expect(stderr).to include(
+        skip_line 'Unknown option "unknown_item"', 4)
+
+      ["fuzzy_level=3", "max_lines=10", "machine_switch=false"].each do |default|
+        expect(stderr).to include(
+          debug_line "config", "Setting \"#{default}\" from built-in defaults")
+      end
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
   context "with an item also set by a command-line option" do
     let(:config_content) {
       <<~EOF
