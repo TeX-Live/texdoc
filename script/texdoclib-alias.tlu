@@ -55,7 +55,7 @@ end
 -- prevent a key from being further aliased
 local function stop_alias(key)
     local k = key:lower()
-    alias[k] = alias[k] or {}
+    alias[k] = alias[k] or {make_alias(key, false)}
     alias[k].stop = true
 end
 

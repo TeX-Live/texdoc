@@ -49,11 +49,37 @@ end
 
 -- directive stopalias
 do
-    M.confline_to_alias('stopalias baz')
-    res = M.get_patterns('baz')
+    -- {<lines>, <keyword>, <expected pattern names>}
+    local test_cases = {
+        -- the original keyword always remains
+        {{'stopalias baz'}, 'baz', {'baz'}},
+        -- aliases defined after the directive are ignored
+        {{'stopalias baz1', 'alias baz1 = qux1'}, 'baz1', {'baz1'}},
+        -- aliases defined before the directive are preserved
+        {{'alias baz2 = qux2', 'stopalias baz2', 'alias baz2 = quux2'},
+            'baz2', {'baz2', 'qux2'}},
+    }
 
-    if res.stop ~= true then
-        printf('confline_to_alias("stopalias baz") should stop alias "baz" but failed')
+    for _, c in ipairs(test_cases) do
+        for _, line in ipairs(c[1]) do M.confline_to_alias(line) end
+        local res = M.get_patterns(c[2])
+
+        local names = {}
+        for _, pat in ipairs(res) do table.insert(names, pat.name) end
+        local actual = table.concat(names, ', ')
+        local expected = table.concat(c[3], ', ')
+
+        if actual ~= expected then
+            printf('patterns for %q should be {%s} but got {%s}',
+                c[2], expected, actual)
+            ok = false
+        end
+
+        if not (res[1] and res[1].original) then
+            printf('the first pattern for %q should be the original keyword',
+                c[2])
+            ok = false
+        end
     end
 end
 
