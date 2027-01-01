@@ -298,15 +298,16 @@ local function search_online(name, doclist)
     local ans
     if docs_installed and doclist[1] then
         write(C.badmatch_prompt)
-        ans = io.read('*line')
+        ans = io.read('*line') or ''  -- nil on EOF
+        local num = tonumber(ans)
         if ans:match('^\r?[yY]') then
             M.view_file(url)
-        elseif tonumber(ans) then
-            view_doc(doclist[tonumber(ans)])
+        elseif num and doclist[num] then
+            view_doc(doclist[num])
         end
     else
         write(C.nolocaldocs_prompt)
-        ans = io.read('*line')
+        ans = io.read('*line') or ''  -- nil on EOF
         if ans:match('^\r?[yY]') then
             M.view_file(url)
         end

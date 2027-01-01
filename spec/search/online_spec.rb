@@ -13,23 +13,43 @@ RSpec.describe "Online search suggestions", :type => :aruba do
       run_texdoc \
         "-dtlpdb",
         "-c texlive_tlpdb=#{no_docs_tlpdb}",
-        "lua-widow-control"
+        "lua-widow-control",
+        interactive: true
     }
+    before(:each) { close_input }
+    before(:each) { stop_all_commands }
 
-    it 'says that no documentation is installed' do
+    it "says that no documentation is installed and exits successfully on EOF" do
       expect(stderr).to include(
         "You don't appear to have any local documentation installed."
-    )
+      )
+      expect(last_command_started).to be_successfully_executed
     end
   end
 
   context "with bad fuzzy results" do
-    before(:each) { run_texdoc "-i", "scrgui" }
+    before(:each) { run_texdoc "-vi", "scrgui", interactive: true }
 
-    it 'says that there are no good matches' do
-      expect(stderr).to include(
-        'Unfortunately, there are no good matches for "scrgui".'
-    )
+    context "when EOF is sent" do
+      before(:each) { close_input }
+      before(:each) { stop_all_commands }
+
+      it "says that there are no good matches and exits successfully" do
+        expect(stderr).to include(
+          'Unfortunately, there are no good matches for "scrgui".'
+        )
+        expect(last_command_started).to be_successfully_executed
+      end
+    end
+
+    context "when a number out of range is typed" do
+      before(:each) { type "9999" }
+      before(:each) { stop_all_commands }
+
+      it "exits successfully without viewing" do
+        expect(stderr).not_to include(info_line "View command: ")
+        expect(last_command_started).to be_successfully_executed
+      end
     end
   end
 
