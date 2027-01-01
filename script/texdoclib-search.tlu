@@ -141,7 +141,7 @@ function Doclist:add(df)
 
     -- check the existence of the file
     if not lfs.isfile(df.realpath) then
-        dbg_print('search', '(%d) File %s not found.  Skipping.', df_hash, w32_path(df.realpath))
+        dbg_print('search', '(%s) File %s not found.  Skipping.', df_hash, w32_path(df.realpath))
         return
     end
 

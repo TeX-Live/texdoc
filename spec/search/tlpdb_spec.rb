@@ -1,4 +1,6 @@
 require 'spec_helper'
+require 'digest/md5'
+require 'pathname'
 
 RSpec.describe "Document search in tlpdb", :type => :aruba do
   include_context "messages"
@@ -56,6 +58,24 @@ RSpec.describe "Document search in tlpdb", :type => :aruba do
       expect(stderr).to include(debug_line "docfile", "(#{test_res_hash}) matches: #{test_query}")
       expect(stderr).to include(debug_line "docfile", "(#{test_res_hash}) runtodoc: true")
       expect(stderr).not_to include(debug_line "docfile", "(#{test_res_hash}) tlptodoc: true")
+    end
+  end
+
+  context "for a docfile listed in tlpdb but missing on the disk" do
+    let(:test_tlpdb) { Pathname.pwd / "spec/support/missing_docfile.tlpdb" }
+    let(:test_res_name) { "texdoc-spec-missing/missing.pdf" }
+    let(:test_res_hash) { Digest::MD5.hexdigest(test_res_name)[0, 7] }
+    let(:test_res_realpath) { normalize_path(texmf_dist / "doc" / test_res_name) }
+
+    before(:each) {
+      run_texdoc "-I", "-dsearch", "-c texlive_tlpdb=#{test_tlpdb}", "texdoc-spec-missing"
+    }
+
+    it "skips the document" do
+      expect(stderr).to include(
+        debug_line "search",
+          "(#{test_res_hash}) File #{test_res_realpath} not found.  Skipping.")
+      expect(last_command_started).to have_exit_status(3)
     end
   end
 end

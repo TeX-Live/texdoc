@@ -1,0 +1,4 @@
+name texdoc-spec-missing
+category Package
+docfiles size=1
+ texmf-dist/doc/texdoc-spec-missing/missing.pdf
