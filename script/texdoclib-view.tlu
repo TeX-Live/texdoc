@@ -93,13 +93,14 @@ function M.view_file(filename)
         end
 
         local basename = string.match(nozipname, '.*/(.*)$') or nozipname
-        local tmpfile = '"' .. tmpdir .. '/' .. basename .. '"'
+        local tmppath = tmpdir .. '/' .. basename
+        local tmpfile = '"' .. tmppath .. '"'  -- quoted for the shell
         local unzip = unzip_cmd .. ' "' .. filename .. '">' .. tmpfile
         dbg_print('view', 'Unzip command: ' .. unzip)
 
-        if not os.execute(unzip) then
+        if os.execute(unzip) ~= 0 then
             err_print('error', 'Failed to unzip ' .. filename)
-            os.remove(tmpfile)
+            os.remove(tmppath)
             os.remove(tmpdir)
             os.exit(C.exit_error)
         end
