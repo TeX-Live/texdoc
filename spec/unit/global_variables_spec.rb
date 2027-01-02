@@ -6,23 +6,48 @@ require 'pathname'
 RSpec.describe "Global variables", :type => :aruba do
   include_context "messages"
 
+  known_globals = [
+    # Lua 5.3
+    "_G", "_VERSION", "assert", "collectgarbage", "dofile", "error",
+    "getmetatable", "ipairs", "load", "loadfile", "next", "pairs", "pcall",
+    "print", "rawequal", "rawget", "rawlen", "rawset", "require", "select",
+    "setmetatable", "tonumber", "tostring", "type", "xpcall",
+    "coroutine", "debug", "io", "math", "os", "package", "string", "table",
+    "utf8",
+    # texlua
+    "arg", "kpse", "status",
+    "chgstrcp",  # only on Windows
+  ]
+
   scripts = Pathname.glob(SpecHelpers::Texdoc::TEXDOC_SCRIPT_DIR / "*.tlu").sort
 
   # texdoclib-const.tlu replaces _ENV to define the constants
   scripts.reject! { |script| script.basename.to_s == "texdoclib-const.tlu" }
 
+  # collect the operands in lines like: 9 [182] SETTABUP 0 -1 3 ; _ENV "num"
+  def scan_globals opcode
+    stdout.scan(/\[(\d+)\]\s+#{opcode}\s.*; _ENV(?: "(\w+)")?/)
+      .map { |line, name| [name, "line #{line}"] }
+  end
+
   scripts.each do |script|
-    it "are not assigned in #{script.basename}" do
-      run_command_and_stop "texluac -l -p #{script}"
+    context "in #{script.basename}" do
+      before(:each) { run_command_and_stop "texluac -l -p #{script}" }
 
-      # make sure that the bytecode is listed in the expected format
-      expect(stdout).to match(/^main </)
-      expect(stdout).to match(/\sGETTABUP\s.*; _ENV "require"/)
+      it "are not assigned" do
+        # make sure that the bytecode is listed in the expected format
+        expect(stdout).to match(/^main </)
 
-      # lines like: 9 [182] SETTABUP 0 -1 3 ; _ENV "num"
-      assignments = stdout.scan(/\[(\d+)\]\s+SETTABUP\s.*; _ENV(.*)$/)
-        .map { |line, name| "line #{line}:#{name}" }
-      expect(assignments).to be_empty
+        expect(scan_globals "SETTABUP").to be_empty
+      end
+
+      it "are not read unless they are known" do
+        names = scan_globals "GETTABUP"
+        expect(names.map(&:first)).to include("require")
+
+        unknown = names.reject { |name, _| known_globals.include?(name) }
+        expect(unknown).to be_empty
+      end
     end
   end
 end
