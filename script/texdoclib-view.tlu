@@ -179,7 +179,7 @@ local function view_selected_doc(doclist, num_str, last_i)
     -- That returns the empty string on an empty line, nil on EOF.
     -- We only want to default to viewing 1 on an empty line.
     -- Use Lua's faked ternary operator for fun and brevity:
-    num = (num_str == '' and 1 or tonumber(num_str))
+    local num = (num_str == '' and 1 or tonumber(num_str))
     if num and doclist[num] and num <= last_i then
         view_doc(doclist[num])
     end

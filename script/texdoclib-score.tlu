@@ -223,8 +223,8 @@ local function set_score(df, original_kw)
 
         -- from its filename
         if not file_lang then
-            _, file_lang, _ = parse(name)
-            file_lang = texdoc.const.lang_codes[file_lang]
+            local _, lang_code = parse(name)
+            file_lang = texdoc.const.lang_codes[lang_code]
         end
 
         if config_lang ~= nil and config_lang == file_lang then

@@ -137,7 +137,7 @@ local function parse_options()
         end
     end
 
-    return true, action, cl_config
+    return true, nil, cl_config  -- no action
 end
 
 --------------------------   process execution   --------------------------
