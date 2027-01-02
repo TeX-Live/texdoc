@@ -52,6 +52,10 @@ do
         {'baz-en.pdf', 'baz-ja.pdf', false},
         {'barbar.pdf', 'barbar.txt', false},
         {'foo/bar.pdf', 'bar.pdf', true},
+        {'foo-de.pdf', 'foo', true},
+        {'foo-de.pdf', 'foo-de', true},
+        {'foo.pdf', 'foo-de', false},
+        {'foofoo.pdf', 'foo', false},
     }
 
     for _, c in ipairs(test_cases) do
@@ -84,6 +88,36 @@ do
             ok = false
         end
     end
+end
+
+-- M.ext_pos with the special value "*" in ext_list
+do
+    local test_cases = {
+        -- {<filename>, <result>}
+        {'foo.pdf', 1},
+        {'bar.txt', 2},
+        {'foobar.baz', 2},
+        {'baz', 2},
+    }
+
+    -- config items cannot be overwritten, so replace the accessor temporarily
+    local get_value = texdoc.config.get_value
+    texdoc.config.get_value = function(key)
+        if key == 'ext_list' then return {'pdf', '*'} end
+        return get_value(key)
+    end
+
+    for _, c in ipairs(test_cases) do
+        local res = M.ext_pos(c[1])
+
+        if res ~= c[2] then
+            printf('ext_pos(%q) with "*" should return %d but got %d',
+                c[1], c[2], res)
+            ok = false
+        end
+    end
+
+    texdoc.config.get_value = get_value
 end
 
 if not ok then

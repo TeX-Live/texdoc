@@ -2,6 +2,7 @@ require 'spec_helper'
 
 RSpec.describe 'The "showall" mode', :type => :aruba do
   include_context "messages"
+  include_context "texmf"
 
   context "with -I" do
     before(:each) { run_texdoc "-sI", "texlive-en" }
@@ -22,6 +23,21 @@ RSpec.describe 'The "showall" mode', :type => :aruba do
 
     it 'includes "bad" results as well' do
       expect(stdout).to match(/^xetex\t-\d(|\.\d)\t.+$/)
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
+  context "when there are documents with a score of -100 or less" do
+    before(:each) { File.write(texdoc_cnf, "adjscore texdoc-spec-killed = -1000\n") }
+    before(:each) {
+      FileUtils.touch(ps_texmf_home / "doc/sample/texdoc-spec-good.pdf")
+      FileUtils.touch(ps_texmf_home / "doc/sample/texdoc-spec-killed.pdf")
+    }
+    before(:each) { run_texdoc "-sM", "texdoc-spec" }
+
+    it "does not show them" do
+      expect(stdout).to include("texdoc-spec-good.pdf")
+      expect(stdout).not_to include("texdoc-spec-killed.pdf")
       expect(last_command_started).to be_successfully_executed
     end
   end

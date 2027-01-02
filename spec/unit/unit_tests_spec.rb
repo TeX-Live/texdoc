@@ -12,6 +12,12 @@ RSpec.describe "Unit tests", :type => :aruba do
     it { expect(last_command_started).to be_successfully_executed }
   end
 
+  context 'config_test.lua' do
+    before(:each) { run_unit_test "config" }
+
+    it { expect(last_command_started).to be_successfully_executed }
+  end
+
   context 'search_test.lua' do
     before(:each) { run_unit_test "search" }
 

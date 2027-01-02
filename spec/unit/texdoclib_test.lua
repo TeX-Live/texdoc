@@ -56,6 +56,12 @@ do
     end
 end
 
+-- texdoc.const is read-only
+if pcall(function() texdoc.const.version = 'foo' end) then
+    print('Modifying texdoc.const should raise an error.')
+    ok = false
+end
+
 if not ok then
     os.exit(1)
 end

@@ -79,4 +79,38 @@ RSpec.describe "Alias", :type => :aruba do
       end
     end
   end
+
+  context "with a score" do
+    before(:each) { File.write(texdoc_cnf, "alias(3.3) testalias = babel-code\n") }
+    before(:each) { run_texdoc "-dscore", "-lI", "testalias" }
+
+    it "gives the score to the aliased document" do
+      expect(stderr).to include(
+        debug_line "score", '(4abb904) Matching alias "babel-code", score: 3.3')
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
+  context "for a specific language" do
+    before(:each) { File.write(texdoc_cnf, "alias testalias-ja = babel-code\n") }
+
+    let(:res_score_line) {
+      debug_line "score",
+        '(4abb904) Matching alias "babel-code", score: 15.0, (language-based)'
+    }
+
+    it "is used when lang matches" do
+      run_texdoc "-dscore", "-lI", "-clang=ja", "testalias"
+
+      expect(stderr).to include(res_score_line)
+      expect(last_command_started).to be_successfully_executed
+    end
+
+    it "is not used when lang does not match" do
+      run_texdoc "-dscore", "-lI", "-clang=de", "-c fuzzy_level=0", "testalias"
+
+      expect(stderr).not_to include("Matching alias")
+      expect(last_command_started).to have_exit_status(3)
+    end
+  end
 end

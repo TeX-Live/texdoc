@@ -1,5 +1,6 @@
 require 'spec_helper'
 require 'digest/md5'
+require 'pathname'
 
 RSpec.describe "Scoring", :type => :aruba do
   include_context "messages"
@@ -174,6 +175,44 @@ RSpec.describe "Scoring", :type => :aruba do
         expect(stderr).not_to include(debug_line "score", "(#{doc_hash}) Locale")
         expect(stderr).not_to include("Locale unmatch")
         expect(result_names).to eq(["texdoc-spec-de.pdf", "texdoc-spec.pdf"])
+      end
+    end
+  end
+
+  context "with suffix_list" do
+    let(:derived_hash) { Digest::MD5.hexdigest("sample/texdoc-spec-foo.pdf")[0, 7] }
+    let(:subword_hash) { Digest::MD5.hexdigest("sample/texdoc-spec-foo-bar.pdf")[0, 7] }
+
+    before(:each) { File.write(texdoc_cnf, "suffix_list = -foo\n") }
+    before(:each) {
+      FileUtils.touch(ps_texmf_home / "doc/sample/texdoc-spec-foo.pdf")
+      FileUtils.touch(ps_texmf_home / "doc/sample/texdoc-spec-foo-bar.pdf")
+    }
+    before(:each) { run_texdoc "-dscore", "-lI", "texdoc-spec" }
+
+    it "gives higher scores to the matches for derived patterns" do
+      expect(stderr).to include(
+        debug_line "score",
+          "(#{derived_hash}) New heuristic score: 4.5. Reason: exact match for derived pattern: texdoc-spec-foo")
+      expect(stderr).to include(
+        debug_line "score",
+          "(#{subword_hash}) New heuristic score: 3.5. Reason: subword match for derived pattern: texdoc-spec-foo")
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
+  context "for documents found only by association in tlpdb" do
+    let(:test_tlpdb) { Pathname.pwd / "spec/support/mixed_case_runfile.tlpdb" }
+
+    {
+      "texdoc-spec-mixed" => "-1.0 from package name association",
+      "mixedcase" => "-5.0 from sty/cls association",
+    }.each do |query, reason|
+      it "gives #{reason}" do
+        run_texdoc "-dscore", "-sI", "-c texlive_tlpdb=#{test_tlpdb}", query
+
+        expect(stderr).to include(debug_line "score", "(b26f92e) New score: #{reason}")
+        expect(last_command_started).to be_successfully_executed
       end
     end
   end

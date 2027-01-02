@@ -108,4 +108,39 @@ RSpec.describe "Document search in tlpdb", :type => :aruba do
       end
     end
   end
+
+  context "for the cache of tlpdb" do
+    let(:cache_file) { home_dir / "texmf-var/texdoc/cache-tlpdb.lua" }
+
+    before(:each) { run_texdoc "-dtlpdb", "-lI", "texlive-en" }
+
+    it "creates the cache file" do
+      expect(stderr).to include(debug_line "tlpdb", "Getting data from tlpdb file")
+      expect(stderr).to include(debug_line "tlpdb", "Writing data in cache file")
+      expect(cache_file).to exist
+    end
+
+    context "in the next run" do
+      before(:each) { run_texdoc "-dtlpdb", "-lI", "texlive-en" }
+
+      it "uses the cache file" do
+        expect(stderr).to include(debug_line "tlpdb", "Using cached data from")
+        expect(stderr).not_to include(debug_line "tlpdb", "Getting data from tlpdb file")
+        expect(last_command_started).to be_successfully_executed
+      end
+    end
+
+    # https://github.com/TeX-Live/texdoc/issues/24
+    # https://github.com/TeX-Live/texdoc/issues/68
+    it "writes the entries in alphabetical order for reproducibility" do
+      tables = File.binread(cache_file).gsub("\r", "").split(/^local /).drop(1)
+      expect(tables.size).to eq(3)
+
+      tables.each do |table|
+        keys = table.scan(/^  \["(.*)"\] = \{/).flatten
+        expect(keys).not_to be_empty
+        expect(keys).to eq(keys.sort)
+      end
+    end
+  end
 end
