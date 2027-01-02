@@ -647,14 +647,21 @@ get_tlpinfo_from_tlpdb = function(filename)
 end
 
 -- print out data from tlpdb in dofile()-able form
+-- return true on success, or nil plus an error string
 print_out_tlpinfo = function(filename)
-    local fh
+    local fh, err
     if os.type == 'windows' and chgstrcp then
-        fh = assert(io.open(chgstrcp.syscptoutf8(filename), 'w'))
+        fh, err = io.open(chgstrcp.syscptoutf8(filename), 'w')
     else
-        fh = assert(io.open(filename, 'w'))
+        fh, err = io.open(filename, 'w')
     end
-    local function printf(s, ...) fh:write(string.format(s, ...)) end
+    if not fh then return nil, err end
+
+    -- write a formatted string and keep the first error, if any
+    local function printf(s, ...)
+        local ok, msg = fh:write(string.format(s, ...))
+        if not ok then err = err or msg end
+    end
 
     -- s_meta
     printf('local s_meta = {\n')
@@ -684,12 +691,33 @@ print_out_tlpinfo = function(filename)
     printf('}\n')
     printf('return s_meta, tlp_from_runfile, tlp_doclist\n')
 
-    fh:close()
+    -- some errors (e.g., no space left) may be reported only on closing
+    local ok, msg = fh:close()
+    if not ok then err = err or msg end
+
+    -- do not leave an incomplete file
+    if err then
+        os.remove(filename)
+        return nil, err
+    end
+    return true
 end
 
 -- get pre-hashed tlpdb info from a cache file
+-- return true on success, or nil plus an error string if the file is broken
 get_tlpinfo_from_cache = function(filename)
-    s_meta, tlp_from_runfile, tlp_doclist = dofile(filename)
+    local ok, meta, runfiles, doclists = pcall(dofile, filename)
+    if not ok then return nil, meta end  -- meta is an error string here
+
+    -- an empty file is valid as Lua code but returns nothing
+    if type(meta) ~= 'table' or type(runfiles) ~= 'table'
+        or type(doclists) ~= 'table'
+    then
+        return nil, 'incomplete data'
+    end
+
+    s_meta, tlp_from_runfile, tlp_doclist = meta, runfiles, doclists
+    return true
 end
 
 -- get pre-hashed tlpdb info from a pseudo-cache file
@@ -799,21 +827,29 @@ local function init_tlp_database()
 
     -- get tlpinfo
     if tlpdb_found then
+        local cache_loaded = false
         if good_cache(cache_file, texlive_tlpdb) then
             dbg_print('tlpdb', 'Using cached data from ' .. cache_file)
-            get_tlpinfo_from_cache(cache_file)
-        else
+            local msg
+            cache_loaded, msg = get_tlpinfo_from_cache(cache_file)
+            if not cache_loaded then
+                dbg_print('tlpdb', 'Ignoring broken cache file: %s', msg)
+            end
+        end
+
+        if not cache_loaded then
             dbg_print('tlpdb',
                 'Getting data from tlpdb file ' .. texlive_tlpdb)
             get_tlpinfo_from_tlpdb(texlive_tlpdb)
             dbg_print('tlpdb', 'Writing data in cache file ' .. cache_file)
             local ok, msg = mkdir_p(texdoc.util.path_parent(cache_file))
+            if ok then
+                ok, msg = print_out_tlpinfo(cache_file)
+            end
             if not ok then
                 err_print('warning',
                     'Failed to create cache file in %s:', cache_file)
-                err_print('warning', msg)
-            else
-                print_out_tlpinfo(cache_file)
+                err_print('warning', '%s', msg)
             end
         end
     else

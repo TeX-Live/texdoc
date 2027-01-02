@@ -130,6 +130,42 @@ RSpec.describe "Document search in tlpdb", :type => :aruba do
       end
     end
 
+    # https://github.com/TeX-Live/texdoc/issues/118
+    context "when the cache file is broken" do
+      let!(:original_cache) { File.binread(cache_file) }
+
+      {
+        "truncated" => ->(data) { data[0, data.size / 2] },
+        "empty" => ->(_data) { "" },
+      }.each do |state, break_cache|
+        context "because it is #{state}" do
+          before(:each) { File.binwrite(cache_file, break_cache.call(original_cache)) }
+          before(:each) { run_texdoc "-dtlpdb", "-lI", "texlive-en" }
+
+          it "regenerates the cache file and shows the results" do
+            expect(stderr).to include(debug_line "tlpdb", "Ignoring broken cache file")
+            expect(stderr).to include(debug_line "tlpdb", "Getting data from tlpdb file")
+            expect(stdout).to include("texlive-en")
+            expect(File.binread(cache_file)).to eq(original_cache)
+            expect(last_command_started).to be_successfully_executed
+          end
+        end
+      end
+    end
+
+    context "when the cache file cannot be written" do
+      # a directory with the same name prevents the file from being created
+      before(:each) { cache_file.delete }
+      before(:each) { cache_file.mkpath }
+      before(:each) { run_texdoc "-lI", "texlive-en" }
+
+      it "gives a warning and shows the results" do
+        expect(stderr).to include(warning_line "Failed to create cache file in")
+        expect(stdout).to include("texlive-en")
+        expect(last_command_started).to be_successfully_executed
+      end
+    end
+
     # https://github.com/TeX-Live/texdoc/issues/24
     # https://github.com/TeX-Live/texdoc/issues/68
     it "writes the entries in alphabetical order for reproducibility" do
