@@ -180,17 +180,23 @@ local function do_action(action)
 end
 
 -- the main loop
+-- returns false if no documentation was found for at least one of the names
 local function do_texdoc()
     texdoc.search.init_databases()
 
+    local found_all = true
     for _, docname in ipairs(arg) do
         -- do we have more then one argument?
         local multiarg = not not arg[2]
         -- get results
         local doclist = texdoc.search.get_doclist(docname)
         -- deliver results to the user
-        texdoc.view.deliver_results(docname, doclist, multiarg)
+        if not texdoc.view.deliver_results(docname, doclist, multiarg) then
+            found_all = false
+        end
     end
+
+    return found_all
 end
 
 --------------------------   the main function   --------------------------
@@ -217,9 +223,9 @@ function M.exec()
     end
 
     -- the main feature
-    do_texdoc()
+    local found_all = do_texdoc()
 
-    os.exit(C.exit_ok)
+    os.exit(found_all and C.exit_ok or C.exit_notfound)
 end
 
 return M

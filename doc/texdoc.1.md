@@ -96,7 +96,7 @@ The `texdoc` command exits with one of the following values:
 * 2:
   Usage error.
 * 3:
-  No documentation found.
+  No documentation found for at least one NAME.
 
 ## REPORTING BUGS
 

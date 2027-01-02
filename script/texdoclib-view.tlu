@@ -243,7 +243,14 @@ local function print_doclist(name, doclist, showall)
     return last_i
 end
 
+-- apologize for not finding any documentation
+local function print_notfound(name)
+    local msg = string.gsub(C.notfound_msg, C.notfound_msg_ph, name)
+    io.stderr:write(msg .. '\n') -- get rid of gsub's 2nd value
+end
+
 -- wrapper function for print_doclist(): we could call it twice
+-- returns false if there is nothing to show, true otherwise
 local function print_list_menu(name, doclist, showall)
     local last_i = print_doclist(name, doclist, showall)
 
@@ -253,10 +260,11 @@ local function print_list_menu(name, doclist, showall)
     end
 
     if last_i == 0 then
-        local msg = string.gsub(C.notfound_msg, C.notfound_msg_ph, name)
-        io.stderr:write(msg .. '\n') -- get rid of gsub's 2nd value
-        os.exit(C.exit_notfound)
+        print_notfound(name)
+        return false
     end
+
+    return true
 end
 
 local function search_online(name, doclist)
@@ -322,9 +330,8 @@ function M.deliver_results(name, doclist, many)
     if (not doclist[1] or doclist[1]:get_quality() == 'killed') and
         not texdoc.config.get_value('interact_switch')
     then
-        local msg = string.gsub(C.notfound_msg, C.notfound_msg_ph, name)
-        io.stderr:write(msg .. '\n') -- get rid of gsub's 2nd value
-        os.exit(C.exit_notfound)
+        print_notfound(name)
+        return false
     end
 
     -- shall we show all of them or only the "good" ones?
@@ -341,10 +348,12 @@ function M.deliver_results(name, doclist, many)
         if many and not texdoc.config.get_value('machine_switch') then
             print('*** Results for: ' .. name .. ' ***')
         end
-        print_list_menu(name, doclist, mode == 'showall')
+        return print_list_menu(name, doclist, mode == 'showall')
     else
         search_online(name, doclist)
     end
+
+    return true
 end
 
 return M

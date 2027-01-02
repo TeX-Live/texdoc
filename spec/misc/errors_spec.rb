@@ -68,4 +68,35 @@ RSpec.describe "Errors", :type => :aruba do
       end
     end
   end
+
+  context "when no document can be found for one of the NAMEs without interaction" do
+    # the unknown name is tested at each position
+    [
+      ["some_unknown_name", "texlive-en"],
+      ["texlive-en", "some_unknown_name"],
+    ].each do |names|
+      context "with #{names.join(" ")}" do
+        before(:each) { run_texdoc "-lM", *names }
+
+        it "shows the results for the other NAME and fails with exit status 3" do
+          expect(stdout).to match(/^texlive-en\t/)
+          expect(stderr).to include(
+            'Sorry, no local documentation found for "some_unknown_name".')
+          expect(last_command_started).to have_exit_status(3)
+        end
+      end
+    end
+  end
+
+  context "when no document can be found for any of the NAMEs without interaction" do
+    before(:each) { run_texdoc "-I", "some_unknown_name", "another_unknown_name" }
+
+    it "apologizes for each NAME and fails with exit status 3" do
+      expect(stderr).to include(
+        'Sorry, no local documentation found for "some_unknown_name".')
+      expect(stderr).to include(
+        'Sorry, no local documentation found for "another_unknown_name".')
+      expect(last_command_started).to have_exit_status(3)
+    end
+  end
 end
