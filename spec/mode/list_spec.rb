@@ -1,4 +1,5 @@
 require 'spec_helper'
+require 'pathname'
 
 RSpec.describe 'The "list" mode', :type => :aruba do
   include_context "messages"
@@ -142,6 +143,52 @@ RSpec.describe 'The "list" mode', :type => :aruba do
         expect(stderr).not_to include(info_line "View command: ")
         expect(last_command_started).to be_successfully_executed
       end
+    end
+  end
+
+  context "with more than one NAME" do
+    it "shows a heading for each NAME" do
+      run_texdoc "-lI", "babel-code", "texlive-en"
+
+      expect(stdout.scan(/^\*\*\* .*$/)).to eq([
+        "*** Results for: babel-code ***",
+        "*** Results for: texlive-en ***",
+      ])
+      expect(last_command_started).to be_successfully_executed
+    end
+
+    it "shows no heading in the machine-readable output" do
+      run_texdoc "-lM", "babel-code", "texlive-en"
+
+      expect(stdout).to match(/^babel-code\t/)
+      expect(stdout).to match(/^texlive-en\t/)
+      expect(stdout).not_to include("***")
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
+  context "for documents with metadata" do
+    let(:test_tlpdb) { Pathname.pwd / "spec/support/metadata.tlpdb" }
+
+    before(:each) {
+      run_texdoc "-sI", "-c texlive_tlpdb=#{test_tlpdb}", "texdoc-spec-metadata"
+    }
+
+    it "shows the language and the details below the file name" do
+      expect(stdout).to match(/babel\.pdf\n   = \[fr\] User manual$/)
+      expect(stdout).to match(/babel-code\.pdf\n   = Code documentation$/)
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
+  context "when a number out of range is typed in interactive mode" do
+    before(:each) { run_texdoc "-vl", "texlive-en", interactive: true }
+    before(:each) { type "9999" }
+    before(:each) { stop_all_commands }
+
+    it "exits without viewing" do
+      expect(stderr).not_to include(info_line "View command: ")
+      expect(last_command_started).to be_successfully_executed
     end
   end
 end

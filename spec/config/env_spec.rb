@@ -196,4 +196,17 @@ RSpec.describe "Environment variables", :type => :aruba do
       expect(stderr).to include(set_from_env_line "lang=en", "LANG")
     end
   end
+
+  # deprecated variables
+  ["TEXDOCVIEW_pdf", "TEXDOC_VIEWER_PDF"].each do |var|
+    context var do
+      before(:each) { delete_environment_variable "PDFVIEWER_texdoc" }
+      before(:each) { set_environment_variable var, mock_viewer }
+      before(:each) { run_texdoc "-dconfig", "-lI", "texlive-en" }
+
+      it "still sets the config item" do
+        expect(stderr).to include(set_from_env_line "viewer_pdf=#{mock_viewer}", var)
+      end
+    end
+  end
 end

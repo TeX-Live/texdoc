@@ -137,4 +137,38 @@ RSpec.describe "texdoc.cnf", :type => :aruba do
       expect(last_command_started).to be_successfully_executed
     end
   end
+
+  context "with comments" do
+    let(:config_content) {
+      <<~EOF
+        # fuzzy_level = 1
+        max_lines = 7  # a trailing comment
+      EOF
+    }
+
+    before(:each) { File.write(texdoc_cnf, config_content) }
+    before(:each) { run_texdoc "-dconfig", "-lI", "texlive-en" }
+
+    it "ignores them" do
+      expect(stderr).not_to include("fuzzy_level=1")
+      expect(stderr).to include(set_from_file_line "max_lines=7", texdoc_cnf)
+      expect(stderr).not_to include("syntax error")
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
+  context "with a platform-specific file in the same directory" do
+    let(:platform) { File.basename(`kpsewhich --var-value SELFAUTOLOC`.chomp) }
+    let(:platform_cnf) { ps_texmf_home / "texdoc/texdoc-#{platform}.cnf" }
+
+    before(:each) { File.write(texdoc_cnf, "fuzzy_level = 1\n") }
+    before(:each) { File.write(platform_cnf, "fuzzy_level = 2\n") }
+    before(:each) { run_texdoc "-dconfig", "-lI", "texlive-en" }
+
+    it "is overridden by the platform-specific file" do
+      expect(stderr).to include(set_from_file_line "fuzzy_level=2", platform_cnf)
+      expect(stderr).to include(ignore_from_file_line "fuzzy_level=1", texdoc_cnf)
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
 end

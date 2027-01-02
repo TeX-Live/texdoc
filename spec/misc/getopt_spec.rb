@@ -91,6 +91,57 @@ RSpec.describe "The command-line option parser", :type => :aruba do
     end
   end
 
+  {
+    "--view" => "mode=view",
+    "--mixed" => "mode=mixed",
+    "--list" => "mode=list",
+    "--showall" => "mode=showall",
+    "--interact" => "interact_switch=true",
+    "--nointeract" => "interact_switch=false",
+    "--machine" => "machine_switch=true",
+    "--quiet" => "verbosity_level=0",
+    "--verbose" => "verbosity_level=3",
+  }.each do |opt, config|
+    context "with #{opt}" do
+      # -f is enough to see the applied settings
+      before(:each) { run_texdoc "-dconfig", opt, "-f" }
+
+      it "sets #{config}" do
+        expect(stderr).to include(set_from_cl_line config, opt)
+        expect(last_command_started).to be_successfully_executed
+      end
+    end
+  end
+
+  context "with -i -lM" do
+    before(:each) { run_texdoc "-i", "-lM", "texlive-en" }
+
+    it "never prompts because -M implies -I" do
+      expect(stdout).not_to include("Enter number of file to view")
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
+  context "with -ddocfile" do
+    before(:each) { run_texdoc "-ddocfile", "-lI", "texlive-en" }
+
+    it 'activates the "search" debug category as well' do
+      expect(stderr).to include(debug_line "docfile")
+      expect(stderr).to include(debug_line "search")
+      expect(stderr).not_to include(debug_line "score")
+    end
+  end
+
+  context "with -dconfig" do
+    before(:each) { run_texdoc "-dconfig", "-lI", "texlive-en" }
+
+    it 'activates the "files" debug category as well' do
+      expect(stderr).to include(debug_line "config")
+      expect(stderr).to include(debug_line "files", "Configuration file(s):")
+      expect(stderr).not_to include(debug_line "search")
+    end
+  end
+
   context "with -D texlive-en -l" do
     before (:each) { run_texdoc "-D", "texlive-en", "-l" }
 
@@ -108,6 +159,26 @@ RSpec.describe "The command-line option parser", :type => :aruba do
     it "treats arguments after -- as non-option arguments" do
       expect(stderr).to include(
         debug_line "search", "Searching documents for pattern \"-texlive-en\"")
+    end
+  end
+
+  # warnings
+  context "with an unknown debug category" do
+    before(:each) { run_texdoc "-dfoo", "-lI", "texlive-en" }
+
+    it "shows a warning" do
+      expect(stderr).to include(warning_line 'Unknown debug category "foo".')
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
+  context "with an argument for -c not in the form of NAME=VALUE" do
+    before(:each) { run_texdoc "-cfoo", "-lI", "texlive-en" }
+
+    it "shows a warning" do
+      expect(stderr).to include(
+        warning_line 'Invalid argument "foo" for Option -c. Ignoring.')
+      expect(last_command_started).to be_successfully_executed
     end
   end
 

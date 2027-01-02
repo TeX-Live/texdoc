@@ -1,0 +1,5 @@
+name texdoc-spec-metadata
+category Package
+docfiles size=2
+ texmf-dist/doc/latex/babel/babel.pdf details="User manual" language="fr"
+ texmf-dist/doc/latex/babel/babel-code.pdf details="Code documentation"

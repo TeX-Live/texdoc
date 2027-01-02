@@ -24,6 +24,17 @@ RSpec.describe "The view command", :type => :aruba do
     end
   end
 
+  context "with %s in the viewer command" do
+    before(:each) { set_environment_variable "PAGER_texdoc", "echo before %s after" }
+    before(:each) { run_texdoc "-v", "--just-view", sample_txt }
+
+    it "replaces it with the file name" do
+      expect(stderr).to match(/View command: echo before ".+sample\.txt" after$/)
+      expect(stdout).to match(/before .+sample\.txt"? after/)
+      expect(last_command_started).to be_successfully_executed
+    end
+  end
+
   context "if the viewer fails to execute" do
     before(:each) do
       set_environment_variable "PAGER_texdoc", "false"
