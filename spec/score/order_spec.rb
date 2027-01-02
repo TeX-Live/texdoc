@@ -33,4 +33,32 @@ RSpec.describe "Document order in the results", :type => :aruba do
       expect(stdout).to start_with(res_list_head)
     end
   end
+
+  # https://github.com/TeX-Live/texdoc/issues/67
+  context "for documents with the same score, extension, and name in different trees" do
+    let(:test_doc) { "texdoc-spec/texdoc-spec-dup.pdf" }
+
+    before(:each) {
+      ["tree1", "tree2"].each do |tree|
+        FileUtils.mkdir_p(home_dir / tree / "texdoc-spec")
+        FileUtils.touch(home_dir / tree / test_doc)
+      end
+    }
+
+    [["tree1", "tree2"], ["tree2", "tree1"]].each do |trees|
+      context "when TEXDOCS lists #{trees.join(" before ")}" do
+        before(:each) {
+          set_environment_variable "TEXDOCS",
+            trees.map { |tree| "#{home_dir / tree}//" }.join(",")
+        }
+        before(:each) { run_texdoc "-lM", "texdoc-spec-dup" }
+
+        it "sorts them by the order of the trees in TEXDOCS" do
+          found_trees = stdout.scan(/(tree\d)[\/\\]texdoc-spec[\/\\]/).flatten
+          expect(found_trees).to eq(trees)
+          expect(last_command_started).to be_successfully_executed
+        end
+      end
+    end
+  end
 end

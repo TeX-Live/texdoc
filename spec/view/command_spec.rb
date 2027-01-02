@@ -37,6 +37,37 @@ RSpec.describe "The view command", :type => :aruba do
     end
   end
 
+  # The hint is shown only on Unix except macOS
+  # https://github.com/TeX-Live/texdoc/issues/59
+  if OS.linux?
+    context "when DISPLAY is not set" do
+      let(:msg_display) {
+        error_line "Maybe your viewer failed because DISPLAY is not set."
+      }
+
+      before(:each) { delete_environment_variable "DISPLAY" }
+
+      context "if the viewer succeeds" do
+        before(:each) { run_texdoc "--just-view", sample_txt }
+
+        it "does not mention DISPLAY" do
+          expect(stderr).not_to include(msg_display)
+          expect(last_command_started).to be_successfully_executed
+        end
+      end
+
+      context "if the viewer fails to execute" do
+        before(:each) { set_environment_variable "PAGER_texdoc", "false" }
+        before(:each) { run_texdoc "--just-view", sample_txt }
+
+        it "mentions DISPLAY as a possible cause" do
+          expect(stderr).to include(msg_display)
+          expect(last_command_started).to have_exit_status(1)
+        end
+      end
+    end
+  end
+
   context "when no viewer is set for Markdown files" do
     before(:each) do
       delete_environment_variable "MDVIEWER_texdoc"

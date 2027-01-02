@@ -1,7 +1,9 @@
 require 'spec_helper'
+require 'digest/md5'
 
 RSpec.describe "Scoring", :type => :aruba do
   include_context "messages"
+  include_context "texmf"
 
   context 'for the query "babel"' do
     let(:test_query) { "babel" }
@@ -128,6 +130,50 @@ RSpec.describe "Scoring", :type => :aruba do
 
       it "gets a very low score" do
         expect(stderr).to include(res_score_log)
+      end
+    end
+  end
+
+  # https://github.com/TeX-Live/texdoc/issues/102
+  # https://github.com/TeX-Live/texdoc/issues/104
+  context "for a document and its translation" do
+    let(:doc_hash) { Digest::MD5.hexdigest("texdoc-spec/texdoc-spec.pdf")[0, 7] }
+    let(:doc_de_hash) { Digest::MD5.hexdigest("texdoc-spec/texdoc-spec-de.pdf")[0, 7] }
+
+    before(:each) {
+      FileUtils.mkdir_p(ps_texmf_home / "doc/texdoc-spec")
+      FileUtils.touch(ps_texmf_home / "doc/texdoc-spec/texdoc-spec.pdf")
+      FileUtils.touch(ps_texmf_home / "doc/texdoc-spec/texdoc-spec-de.pdf")
+    }
+
+    # make sure that lang is not set from the environment
+    before(:each) {
+      ["LANGUAGE", "LC_ALL", "LANG"].each { |var| set_environment_variable var, "C" }
+    }
+
+    def result_names
+      stdout.scan(/texdoc-spec[^\/\\]*\.pdf/)
+    end
+
+    context "without lang" do
+      before(:each) { run_texdoc "-dscore", "-lM", "texdoc-spec" }
+
+      it "gives a penalty only to the translation" do
+        expect(stderr).to include(debug_line "score", "(#{doc_de_hash}) Locale unmatch: -0.1")
+        expect(stderr).not_to include(debug_line "score", "(#{doc_hash}) Locale")
+        expect(stderr).not_to include("Locale match bonus")
+        expect(result_names).to eq(["texdoc-spec.pdf", "texdoc-spec-de.pdf"])
+      end
+    end
+
+    context "with lang=de" do
+      before(:each) { run_texdoc "-dscore", "-lM", "-clang=de", "texdoc-spec" }
+
+      it "gives a bonus only to the translation" do
+        expect(stderr).to include(debug_line "score", "(#{doc_de_hash}) Locale match bonus: +1.0")
+        expect(stderr).not_to include(debug_line "score", "(#{doc_hash}) Locale")
+        expect(stderr).not_to include("Locale unmatch")
+        expect(result_names).to eq(["texdoc-spec-de.pdf", "texdoc-spec.pdf"])
       end
     end
   end

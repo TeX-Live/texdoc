@@ -149,12 +149,42 @@ RSpec.describe "The command-line option parser", :type => :aruba do
     end
   end
 
+  # https://github.com/TeX-Live/texdoc/issues/121
+  context "with a missing argument for option -d, followed by other options" do
+    before(:each) { run_texdoc "-d", "--files" }
+
+    it "fails with a parser error" do
+      expect(last_command_started).to have_exit_status(1)
+      expect(stderr).to include(error_line "Option -d requires an argument.")
+    end
+  end
+
+  # https://github.com/TeX-Live/texdoc/issues/121
+  context "with a missing argument for option -c, followed by --" do
+    before(:each) { run_texdoc "-c", "--", "texlive-en" }
+
+    it "fails with a parser error" do
+      expect(last_command_started).to have_exit_status(1)
+      expect(stderr).to include(error_line "Option -c requires an argument.")
+    end
+  end
+
   context "with an unknown option" do
     before(:each) { run_texdoc "-x" }
 
     it "fails with a parser error" do
       expect(last_command_started).to have_exit_status(2)
       expect(stderr).to include(error_line "unknown option: -x")
+    end
+  end
+
+  # https://github.com/TeX-Live/texdoc/issues/110
+  context "with -=" do
+    before(:each) { run_texdoc "-=" }
+
+    it "fails with a parser error" do
+      expect(last_command_started).to have_exit_status(2)
+      expect(stderr).to include(error_line "unknown option: -=")
     end
   end
 end
