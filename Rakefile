@@ -238,30 +238,107 @@ task :gen_datafile => [PS_TEXDOC_LINK, PS_TEXDOC_CNF_LINK] do
   exit 0
 end
 
-desc "Save some outputs of Texdoc"
-task :save_output => [PS_TEXDOC_LINK, PS_TEXDOC_CNF_LINK, OUTPUT_DIR] do
-  # settings
-  @output_file = OUTPUT_DIR / DateTime.now.strftime('%Y%m%d-%H%M%S.txt')
-  queries = %w(texlive-en texdoc bxjscls tikz latex vntex einfart)
+desc "Compare the best search results with another version [options available]"
+task :compare_results => OUTPUT_DIR do
+  # parse options
+  options = {}
+  if ARGV.delete("--")
+    OptionParser.new do |opts|
+      opts.banner = "Usage: rake compare_results [-- OPTION...]"
+      opts.on("-b", "--base=REV", "Compare with REV (default: the latest tag)") do |arg|
+        options[:base] = arg
+      end
+      opts.on("-q", "--queries=LIST", Array,
+        "Search only for comma-separated queries in LIST") do |arg|
+        options[:queries] = arg
+      end
+    end.parse!(ARGV)
+  end
 
-  def file_puts msg=""
-    File.open(@output_file, 'a') do |file|
-      file.puts msg
+  base = options[:base] || `git describe --tags --abbrev=0`.chomp
+  fail "No tag found; specify a revision with --base" if base.empty?
+
+  # extract the base version; start from scratch not to reuse any cache files
+  work_dir = TMP_DIR / "compare_results"
+  base_dir = work_dir / "base"
+  rm_rf work_dir, verbose: false
+  mkdir_p base_dir, verbose: false
+  sh "git archive -o '#{work_dir}/base.tar' '#{base}' script texdoc.cnf"
+  sh "tar -xf '#{work_dir}/base.tar' -C '#{base_dir}'"
+  sources = { "old" => base_dir, "new" => BASE_DIR }
+
+  # collect queries: names of packages, .sty and .cls files, and aliases
+  queries = options[:queries]
+  if not queries
+    queries = []
+    in_runfiles = false
+    File.foreach(TEXMFROOT / "tlpkg/texlive.tlpdb", encoding: "UTF-8") do |line|
+      in_runfiles = line.start_with?("runfiles ") if not line.start_with?(" ")
+      if line =~ /^name ([^.\s]+)$/
+        queries << $1
+      elsif in_runfiles && line =~ /\/([^\/\s]+)\.(?:sty|cls)\s/
+        queries << $1
+      end
+    end
+    sources.each_value do |dir|
+      File.foreach(dir / "texdoc.cnf", encoding: "UTF-8") do |line|
+        queries << $1 if line =~ /^alias(?:\(.*?\))?\s+(\S+)\s*=/
+      end
+    end
+    queries = queries.uniq.sort
+  end
+  query_file = work_dir / "queries.txt"
+  File.write(query_file, queries.join("\n") + "\n")
+
+  # search with both versions in parallel
+  puts "Comparing the working tree with #{base} (#{queries.size} queries)..."
+  procs = sources.map do |name, dir|
+    texmf = work_dir / name / "texmf"
+    mkdir_p [texmf / "scripts", texmf / "texdoc"], verbose: false
+    ln_s dir / "script", texmf / "scripts/texdoc", verbose: false
+    ln_s dir / "texdoc.cnf", texmf / "texdoc/texdoc-dist.cnf", verbose: false
+
+    # use controlled environment; the cache files must not be shared because
+    # the format may be different
+    env = {
+      "TEXMFHOME" => texmf.to_s,
+      "TEXMFCONFIG" => (work_dir / name / "texmf-config").to_s,
+      "TEXMFVAR" => (work_dir / name / "texmf-var").to_s,
+    }
+    result_file = work_dir / "#{name}.tsv"
+    pid = spawn(env, "texlua", (BASE_DIR / "tools/best_results.lua").to_s,
+      query_file.to_s, result_file.to_s)
+    [name, pid, result_file]
+  end
+  failed = procs.reject { |_, pid, _| Process.wait2(pid)[1].success? }
+  fail "Failed to get the #{failed.map(&:first).join(" and ")} results" if failed.any?
+
+  # show only the queries whose best results are different
+  old, new = procs.map do |_, _, file|
+    File.readlines(file, chomp: true, encoding: "UTF-8").to_h do |line|
+      query, score, name = line.split("\t")
+      [query, { score: score, name: name }]
     end
   end
+  changed = queries.select { |q| old[q][:name] != new[q][:name] }
 
-  # use controlled environment
-  ENV["TEXMFHOME"] = PS_TEXMF.to_s
-  
-  # save the outputs
-  queries.each do |q|
-    file_puts "* texdoc -lM #{q}"
-    sh "texlua #{TEXDOC_TLU} -qlM #{q} >> #{@output_file}"
-    file_puts
+  report = ["Best results: #{base} (-) vs. the working tree (+)", ""]
+  changed.each do |q|
+    report << q
+    [["-", old[q]], ["+", new[q]]].each do |sign, res|
+      report << "  #{sign} #{res[:name] ? "%6s  %s" % res.values : "(no results)"}"
+    end
   end
+  report << "" if changed.any?
+  report << "#{changed.size} of #{queries.size} queries changed."
+  puts report
 
-  # replace year to XXXX
-  sh "sed -i '' -E 's/\\\/20[0-9][0-9]\\\//\\\/XXXX\\\//' #{@output_file}"
+  output_file = OUTPUT_DIR / DateTime.now.strftime('%Y%m%d-%H%M%S.txt')
+  File.write(output_file, report.join("\n") + "\n")
+  puts "Saved to #{output_file}"
+
+  # make sure to end this process
+  exit 0
 end
 
 desc "Check aliases are alive"
